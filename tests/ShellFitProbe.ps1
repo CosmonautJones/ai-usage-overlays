@@ -16,10 +16,20 @@ function Get-WorkArea {
 }
 
 function New-ExpandedWindow {
-    param([switch]$WithOpus, [switch]$WithSparklines)
+    param(
+        [switch]$WithOpus,
+        [switch]$WithSparklines,
+        [string[]]$Providers = @('claude', 'codex', 'cursor', 'grok')
+    )
     $reader = [System.Xml.XmlNodeReader]::new([xml]$xaml)
     $w = [Windows.Markup.XamlReader]::Load($reader)
-    foreach ($s in 'claude', 'codex', 'cursor', 'grok') {
+    # Tiles not under test are hidden, as the tray's Providers toggle would.
+    foreach ($s in 'claude', 'codex', 'cursor', 'grok', 'gemini', 'antigravity') {
+        if ($Providers -contains $s) { continue }
+        $el = $w.FindName($s + 'Section')
+        if ($el) { $el.Visibility = [System.Windows.Visibility]::Collapsed }
+    }
+    foreach ($s in $Providers) {
         foreach ($suffix in 'Section', 'Body', 'Full') {
             $el = $w.FindName($s + $suffix)
             if ($el) { $el.Visibility = [System.Windows.Visibility]::Visible }
@@ -30,7 +40,8 @@ function New-ExpandedWindow {
     if ($WithOpus) { $w.FindName('opusRow').Visibility = [System.Windows.Visibility]::Visible }
     if ($WithSparklines) {
         foreach ($n in 'fivehSparkRow', 'weekSparkRow', 'codexFivehSparkRow',
-                       'codexWeekSparkRow', 'cursorReqSparkRow', 'grokWeekSparkRow') {
+                       'codexWeekSparkRow', 'cursorReqSparkRow', 'grokWeekSparkRow',
+                       'geminiProSparkRow', 'antigravityPrimarySparkRow') {
             $row = $w.FindName($n)
             if ($row) { $row.Visibility = [System.Windows.Visibility]::Visible }
         }
@@ -57,6 +68,14 @@ $w = New-ExpandedWindow -WithOpus -WithSparklines
 $h = (Measure-FittedSize).Height
 Assert-True ($h -le $budget) "Opus + sparklines: $h DIP exceeds $budget budget"
 
+# --- all six providers open: more than fits, so the scroll region absorbs it -
+$allSix = @('claude', 'codex', 'cursor', 'grok', 'gemini', 'antigravity')
+$w = New-ExpandedWindow -WithOpus -WithSparklines -Providers $allSix
+$h = (Measure-FittedSize).Height
+Assert-True ($h -le $budget) "All six expanded: $h DIP exceeds $budget budget"
+Assert-True ($null -ne $w.FindName('geminiSection')) 'geminiSection missing from XAML'
+Assert-True ($null -ne $w.FindName('antigravitySection')) 'antigravitySection missing from XAML'
+
 # --- a cramped display must scroll rather than overhang ---------------------
 $script:StubWorkAreaHeight = 600.0
 $w = New-ExpandedWindow -WithOpus -WithSparklines
@@ -82,7 +101,8 @@ Assert-True ($natural -lt 780) "natural expanded height regressed to $natural DI
 
 # --- sub-labels: hidden when they would only repeat 'used' ------------------
 $w = New-ExpandedWindow
-foreach ($n in 'fivehSub', 'weekSub', 'fabSub', 'codexWeekSub', 'reqSub', 'grokWeekSub') {
+foreach ($n in 'fivehSub', 'weekSub', 'fabSub', 'codexWeekSub', 'reqSub', 'grokWeekSub',
+               'geminiProSub', 'geminiFlashSub', 'antigravityPrimarySub', 'antigravitySecondarySub') {
     Assert-True ($w.FindName($n).Visibility -eq [System.Windows.Visibility]::Collapsed) "$n should start collapsed"
 }
 $el = $w.FindName('fivehSub')

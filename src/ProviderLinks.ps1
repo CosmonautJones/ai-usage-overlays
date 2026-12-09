@@ -29,6 +29,18 @@ function Get-ProviderLinkCatalog {
             Usage = [ordered]@{ Kind = 'Usage'; Label = 'Console / billing'; Url = 'https://console.x.ai' }
             Docs  = [ordered]@{ Kind = 'Docs';  Label = 'Install Grok CLI'; Url = 'https://x.ai/docs/build/overview' }
         }
+        gemini = [ordered]@{
+            Id    = 'gemini'
+            Label = 'Gemini CLI'
+            Usage = [ordered]@{ Kind = 'Usage'; Label = 'Google AI plans'; Url = 'https://one.google.com/ai' }
+            Docs  = [ordered]@{ Kind = 'Docs';  Label = 'Install Gemini CLI'; Url = 'https://github.com/google-gemini/gemini-cli' }
+        }
+        antigravity = [ordered]@{
+            Id    = 'antigravity'
+            Label = 'Antigravity'
+            Usage = [ordered]@{ Kind = 'Usage'; Label = 'Plans & limits'; Url = 'https://antigravity.google/pricing' }
+            Docs  = [ordered]@{ Kind = 'Docs';  Label = 'Download Antigravity'; Url = 'https://antigravity.google' }
+        }
     }
 }
 

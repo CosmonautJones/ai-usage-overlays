@@ -30,13 +30,15 @@ Describe 'Unified overlay CLI snapshot mode' {
         $script:UnifiedOverlaySource | Should -Match 'codex\s+= New-SkippedProviderSnapshot'
         $script:UnifiedOverlaySource | Should -Match 'cursor = New-SkippedProviderSnapshot'
         $script:UnifiedOverlaySource | Should -Match 'grok\s+= New-SkippedProviderSnapshot'
+        $script:UnifiedOverlaySource | Should -Match 'gemini = New-SkippedProviderSnapshot'
+        $script:UnifiedOverlaySource | Should -Match 'antigravity = New-SkippedProviderSnapshot'
     }
 
-    It 'defaults snapshot Provider selection to all four adapters' {
-        $script:UnifiedOverlaySource | Should -Match "@\('Claude', 'Codex', 'Cursor', 'Grok'\)"
+    It 'defaults snapshot Provider selection to all six adapters' {
+        $script:UnifiedOverlaySource | Should -Match "@\('Claude', 'Codex', 'Cursor', 'Grok', 'Gemini', 'Antigravity'\)"
         $fnDefault = [regex]::Match(
             $script:UnifiedOverlaySource,
-            'function Invoke-OverlaySnapshot \{[\s\S]*?\[string\[\]\]\$Provider = @\(''Claude'', ''Codex'', ''Cursor'', ''Grok''\)'
+            'function Invoke-OverlaySnapshot \{[\s\S]*?\[string\[\]\]\$Provider = @\(''Claude'', ''Codex'', ''Cursor'', ''Grok'', ''Gemini'', ''Antigravity''\)'
         )
         $fnDefault.Success | Should -BeTrue
     }

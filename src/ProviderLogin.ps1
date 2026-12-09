@@ -1,4 +1,4 @@
-# ProviderLogin.ps1 - tray-spawned CLI login (claude / codex / grok)
+# ProviderLogin.ps1 - tray-spawned CLI login (claude / codex / grok / gemini)
 #
 # Resolve via Get-Command (grok also checks ~/.grok/bin/grok.exe). Never mutate PATH. Never write auth.json or tokens.
 # Spawn a visible console; OAuth finishes in the CLI's browser/device prompt.
@@ -52,6 +52,7 @@ function Get-ProviderLoginRefreshKinds {
         '^(?i)claude$' { @('ClaudeUsage', 'ClaudeStats') }
         '^(?i)codex$'  { @('CodexStats') }
         '^(?i)grok$'   { @('GrokUsage') }
+        '^(?i)gemini$' { @('GeminiUsage') }
         default        { @() }
     }
 }
@@ -62,5 +63,9 @@ function Start-ProviderLoginProcess {
     if (-not $Resolved -or -not $Resolved.Path) { return $null }
 
     # Visible console (do not hide the window). Click thread must not wait.
+    # Gemini has no `login` verb: a bare `gemini` walks through Google sign-in.
+    if ([string]$Resolved.Name -match '^(?i)gemini$') {
+        return Start-Process -FilePath $Resolved.Path -PassThru
+    }
     Start-Process -FilePath $Resolved.Path -ArgumentList 'login' -PassThru
 }

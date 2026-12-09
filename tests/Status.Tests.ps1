@@ -9,7 +9,7 @@ BeforeAll {
     . (Join-Path $script:Root 'src\Config.ps1')
     . (Join-Path $script:Root 'src\Status.ps1')
 
-    $script:AllOn = @{ claude = $true; codex = $true; cursor = $true; grok = $true }
+    $script:AllOn = @{ claude = $true; codex = $true; cursor = $true; grok = $true; gemini = $true; antigravity = $true }
 }
 
 Describe 'Get-ProviderStatusSeverity' {
@@ -116,8 +116,8 @@ Describe 'Get-WorstProviderStatus' {
     }
 
     It 'stays neutral when every section is switched off' {
-        $enabled = @{ claude = $false; codex = $false; cursor = $false; grok = $false }
-        $s = @{ claude = 'auth'; codex = 'error'; cursor = 'auth'; grok = 'stale' }
+        $enabled = @{ claude = $false; codex = $false; cursor = $false; grok = $false; gemini = $false; antigravity = $false }
+        $s = @{ claude = 'auth'; codex = 'error'; cursor = 'auth'; grok = 'stale'; gemini = 'auth'; antigravity = 'stale' }
         $r = Get-WorstProviderStatus -Status $s -Enabled $enabled
         $r.Status   | Should -Be 'init'
         $r.Provider | Should -BeNullOrEmpty
@@ -317,7 +317,7 @@ Describe 'Status module is wired into the shell' {
         # 5 DIP inside a 12pt header row cannot grow it; a Margin with any top or
         # bottom component could. ShellFit.Tests.ps1 pins the real measurement.
         $dots = [regex]::Matches($script:Shell, '<Ellipse x:Name="\w+StatusDot"[^>]*>')
-        $dots.Count | Should -Be 4
+        $dots.Count | Should -Be 6
         foreach ($d in $dots) {
             $d.Value | Should -Match 'Height="5"'
             $d.Value | Should -Match 'Margin="0,0,7,0"'

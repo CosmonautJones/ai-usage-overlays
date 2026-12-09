@@ -22,6 +22,8 @@ function Get-HistoryProviderMetricKeys {
         'codex_five_hour'
         'codex_seven_day'
         'grok_seven_day'
+        'gemini_pro'
+        'antigravity_primary'
         'cursor_requests'
     )
 }
@@ -78,6 +80,8 @@ function Add-HistorySample([object]$data, $FreshProviders = $null) {
     $sampleData['codex_five_hour'] = if ($codex) { ConvertTo-HistoryMetric $codex.FiveHourPct } else { $null }
     $sampleData['codex_seven_day'] = if ($codex) { ConvertTo-HistoryMetric $codex.WeekPct } else { $null }
     $sampleData['grok_seven_day'] = if ($script:GrokUsage) { ConvertTo-HistoryMetric $script:GrokUsage.WeekPct } else { $null }
+    $sampleData['gemini_pro'] = if ($script:GeminiUsage) { ConvertTo-HistoryMetric $script:GeminiUsage.ProPct } else { $null }
+    $sampleData['antigravity_primary'] = if ($script:AntigravityUsage) { ConvertTo-HistoryMetric $script:AntigravityUsage.PrimaryPct } else { $null }
     $sampleData['cursor_requests'] = Get-HistoryCursorRequestPct
     if ($null -ne $FreshProviders) {
         if (-not $FreshProviders.claude) {
@@ -85,6 +89,8 @@ function Add-HistorySample([object]$data, $FreshProviders = $null) {
         }
         if (-not $FreshProviders.codex) { $sampleData['codex_five_hour'] = $null; $sampleData['codex_seven_day'] = $null }
         if (-not $FreshProviders.grok) { $sampleData['grok_seven_day'] = $null }
+        if (-not $FreshProviders.gemini) { $sampleData['gemini_pro'] = $null }
+        if (-not $FreshProviders.antigravity) { $sampleData['antigravity_primary'] = $null }
         if (-not $FreshProviders.cursor) { $sampleData['cursor_requests'] = $null }
     }
     $sample = [PSCustomObject]$sampleData
@@ -101,6 +107,8 @@ function Complete-UnifiedHistoryPoll {
         claude = ($script:State.Status -eq 'ok')
         codex = ($script:CodexAuthState -eq 'ok')
         grok = ($script:GrokAuthState -eq 'ok')
+        gemini = ($script:GeminiAuthState -eq 'ok')
+        antigravity = ($script:AntigravityAuthState -eq 'ok')
         cursor = ($script:AuthState -eq 'ok')
     }
     Save-History

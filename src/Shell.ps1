@@ -105,6 +105,10 @@ $xaml = @'
           <ColumnDefinition Width="*"/>
           <ColumnDefinition Width="Auto"/>
           <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
         <TextBlock x:Name="qClaude" Grid.Column="0" FontFamily="Consolas" FontSize="12"
                    Foreground="#C7D5E5" TextWrapping="NoWrap"/>
@@ -116,6 +120,12 @@ $xaml = @'
                    Foreground="#C7D5E5" TextWrapping="NoWrap"/>
         <Border Grid.Column="5" Width="1" Background="#FF1E3A5F" Margin="14,2,14,2"/>
         <TextBlock x:Name="qGrok" Grid.Column="6" FontFamily="Consolas" FontSize="12"
+                   Foreground="#C7D5E5" TextWrapping="NoWrap"/>
+        <Border Grid.Column="7" Width="1" Background="#FF1E3A5F" Margin="14,2,14,2"/>
+        <TextBlock x:Name="qGemini" Grid.Column="8" FontFamily="Consolas" FontSize="12"
+                   Foreground="#C7D5E5" TextWrapping="NoWrap"/>
+        <Border Grid.Column="9" Width="1" Background="#FF1E3A5F" Margin="14,2,14,2"/>
+        <TextBlock x:Name="qAntigravity" Grid.Column="10" FontFamily="Consolas" FontSize="12"
                    Foreground="#C7D5E5" TextWrapping="NoWrap"/>
       </Grid>
       <TextBlock x:Name="qFooter" Grid.Row="2" FontFamily="Consolas" FontSize="11"
@@ -865,6 +875,268 @@ $xaml = @'
            </StackPanel>
           </StackPanel>
         </StackPanel>
+
+        <!-- ============ GEMINI SECTION ============ -->
+        <StackPanel x:Name="geminiSection" Margin="0,0,0,2">
+          <Border x:Name="geminiHeader" Background="#11FFFFFF" CornerRadius="6"
+                  Padding="7,3" Margin="0,0,0,4" Cursor="Hand">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock x:Name="geminiChevron" Grid.Column="0" Text="v"
+                         Foreground="#7B9EC4" FontSize="11" FontFamily="Consolas"
+                         VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse x:Name="geminiStatusDot" Width="5" Height="5" Fill="#4B6A8A" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                <TextBlock Text="GEMINI" Foreground="#E2E8F0"
+                           FontSize="12" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center"/>
+                <TextBlock x:Name="geminiVersionText" Text="--" Foreground="#5C7A96"
+                           FontSize="9" FontFamily="Consolas" VerticalAlignment="Center" Margin="8,1,0,0"/>
+              </StackPanel>
+              <TextBlock x:Name="geminiHeaderDetail" Grid.Column="2" Text="" Foreground="#7B9EC4"
+                         FontSize="10" FontFamily="Consolas" VerticalAlignment="Center" Visibility="Collapsed"/>
+            </Grid>
+          </Border>
+
+          <StackPanel x:Name="geminiBody">
+           <StackPanel x:Name="geminiFull">
+            <TextBlock x:Name="geminiErrText" Text="" Foreground="#94A3B8"
+                       FontSize="11" FontFamily="Bahnschrift SemiBold"
+                       TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
+            <StackPanel Margin="0,0,0,6">
+              <Grid Margin="0,0,0,2">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="geminiProLabel" Grid.Column="0" Text="PRO"
+                           Foreground="#A5B4FC" FontSize="10" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Bottom"/>
+                <TextBlock Grid.Column="1" x:Name="geminiProPct" Text="--" Foreground="#F1F5F9"
+                           FontSize="18" FontFamily="Bahnschrift Bold" VerticalAlignment="Bottom" Margin="0,0,4,0"/>
+                <TextBlock Grid.Column="2" x:Name="geminiProReset" Text=""
+                           Foreground="#7BA8C8" FontSize="10" FontFamily="Consolas" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+              </Grid>
+              <Border Height="7" CornerRadius="3.5" Background="#131F33" Width="250" HorizontalAlignment="Left">
+                <Border x:Name="geminiProBar" Height="7" CornerRadius="3.5" HorizontalAlignment="Left" Width="0">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                      <GradientStop Color="#4338CA" Offset="0"/><GradientStop Color="#A5B4FC" Offset="1"/>
+                    </LinearGradientBrush>
+                  </Border.Background>
+                </Border>
+              </Border>
+              <TextBlock x:Name="geminiProSub" Visibility="Collapsed" Text="used" Foreground="#5C7A96"
+                         FontSize="9" FontFamily="Bahnschrift SemiBold" Margin="0,1,0,0"/>
+              <StackPanel x:Name="geminiProSparkRow" Visibility="Collapsed" Margin="0,2,0,0">
+                <Canvas x:Name="geminiProSparkCanvas" Width="250" Height="14" HorizontalAlignment="Left">
+                  <Polyline x:Name="geminiProSpark" Stroke="#A5B4FC" StrokeThickness="1.5" StrokeLineJoin="Round"/>
+                </Canvas>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Margin="0,0,0,6">
+              <Grid Margin="0,0,0,2">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="geminiFlashLabel" Grid.Column="0" Text="FLASH"
+                           Foreground="#A5B4FC" FontSize="10" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Bottom"/>
+                <TextBlock Grid.Column="1" x:Name="geminiFlashPct" Text="--" Foreground="#F1F5F9"
+                           FontSize="18" FontFamily="Bahnschrift Bold" VerticalAlignment="Bottom" Margin="0,0,4,0"/>
+                <TextBlock Grid.Column="2" x:Name="geminiFlashReset" Text=""
+                           Foreground="#7BA8C8" FontSize="10" FontFamily="Consolas" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+              </Grid>
+              <Border Height="7" CornerRadius="3.5" Background="#131F33" Width="250" HorizontalAlignment="Left">
+                <Border x:Name="geminiFlashBar" Height="7" CornerRadius="3.5" HorizontalAlignment="Left" Width="0">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                      <GradientStop Color="#4338CA" Offset="0"/><GradientStop Color="#A5B4FC" Offset="1"/>
+                    </LinearGradientBrush>
+                  </Border.Background>
+                </Border>
+              </Border>
+              <TextBlock x:Name="geminiFlashSub" Visibility="Collapsed" Text="used" Foreground="#5C7A96"
+                         FontSize="9" FontFamily="Bahnschrift SemiBold" Margin="0,1,0,0"/>
+            </StackPanel>
+            <Grid Margin="0,0,0,1">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="78"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" Text="ACCOUNT" Foreground="#7BA8C8"
+                         FontSize="10" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" x:Name="geminiAccountText" Text="--" Foreground="#94A3B8" FontSize="11" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="78"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" Text="PLAN" Foreground="#7BA8C8"
+                         FontSize="10" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" x:Name="geminiPlanText" Text="--" Foreground="#94A3B8" FontSize="11" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+           </StackPanel>
+           <StackPanel x:Name="geminiCompact" Visibility="Collapsed">
+            <Grid Margin="0,0,0,7">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="50"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" x:Name="geminiProLabelC" Text="PRO" Foreground="#A5B4FC" FontSize="10" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center"/>
+              <Border Grid.Column="1" Height="7" CornerRadius="3.5" Background="#131F33" Width="120" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Border x:Name="geminiProBarC" Height="7" CornerRadius="3.5" HorizontalAlignment="Left" Width="0">
+                  <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#4338CA" Offset="0"/><GradientStop Color="#A5B4FC" Offset="1"/></LinearGradientBrush></Border.Background>
+                </Border>
+              </Border>
+              <TextBlock Grid.Column="2" x:Name="geminiProPctC" Text="--" Foreground="#F1F5F9" FontSize="13" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="6,0,0,0"/>
+            </Grid>
+            <StackPanel x:Name="geminiProSparkRowC" Visibility="Collapsed" Margin="0,0,0,7">
+              <Canvas x:Name="geminiProSparkCanvasC" Width="120" Height="14" HorizontalAlignment="Left" Margin="50,0,0,0">
+                <Polyline x:Name="geminiProSparkC" Stroke="#A5B4FC" StrokeThickness="1.5" StrokeLineJoin="Round"/>
+              </Canvas>
+            </StackPanel>
+            <Grid Margin="0,0,0,7">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="50"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" x:Name="geminiFlashLabelC" Text="FLASH" Foreground="#A5B4FC" FontSize="10" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center"/>
+              <Border Grid.Column="1" Height="7" CornerRadius="3.5" Background="#131F33" Width="120" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Border x:Name="geminiFlashBarC" Height="7" CornerRadius="3.5" HorizontalAlignment="Left" Width="0">
+                  <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#4338CA" Offset="0"/><GradientStop Color="#A5B4FC" Offset="1"/></LinearGradientBrush></Border.Background>
+                </Border>
+              </Border>
+              <TextBlock Grid.Column="2" x:Name="geminiFlashPctC" Text="--" Foreground="#F1F5F9" FontSize="13" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="6,0,0,0"/>
+            </Grid>
+           </StackPanel>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- ============ ANTIGRAVITY SECTION ============ -->
+        <StackPanel x:Name="antigravitySection" Margin="0,0,0,2">
+          <Border x:Name="antigravityHeader" Background="#11FFFFFF" CornerRadius="6"
+                  Padding="7,3" Margin="0,0,0,4" Cursor="Hand">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock x:Name="antigravityChevron" Grid.Column="0" Text="v"
+                         Foreground="#7B9EC4" FontSize="11" FontFamily="Consolas"
+                         VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse x:Name="antigravityStatusDot" Width="5" Height="5" Fill="#4B6A8A" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                <TextBlock Text="ANTIGRAVITY" Foreground="#E2E8F0"
+                           FontSize="12" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center"/>
+                <TextBlock x:Name="antigravityVersionText" Text="--" Foreground="#5C7A96"
+                           FontSize="9" FontFamily="Consolas" VerticalAlignment="Center" Margin="8,1,0,0"/>
+              </StackPanel>
+              <TextBlock x:Name="antigravityHeaderDetail" Grid.Column="2" Text="" Foreground="#7B9EC4"
+                         FontSize="10" FontFamily="Consolas" VerticalAlignment="Center" Visibility="Collapsed"/>
+            </Grid>
+          </Border>
+
+          <StackPanel x:Name="antigravityBody">
+           <StackPanel x:Name="antigravityFull">
+            <TextBlock x:Name="antigravityErrText" Text="" Foreground="#94A3B8"
+                       FontSize="11" FontFamily="Bahnschrift SemiBold"
+                       TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
+            <StackPanel Margin="0,0,0,6">
+              <Grid Margin="0,0,0,2">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="antigravityPrimaryLabel" Grid.Column="0" Text="GEMINI"
+                           Foreground="#F9A8D4" FontSize="10" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Bottom"/>
+                <TextBlock Grid.Column="1" x:Name="antigravityPrimaryPct" Text="--" Foreground="#F1F5F9"
+                           FontSize="18" FontFamily="Bahnschrift Bold" VerticalAlignment="Bottom" Margin="0,0,4,0"/>
+                <TextBlock Grid.Column="2" x:Name="antigravityPrimaryReset" Text=""
+                           Foreground="#7BA8C8" FontSize="10" FontFamily="Consolas" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+              </Grid>
+              <Border Height="7" CornerRadius="3.5" Background="#131F33" Width="250" HorizontalAlignment="Left">
+                <Border x:Name="antigravityPrimaryBar" Height="7" CornerRadius="3.5" HorizontalAlignment="Left" Width="0">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                      <GradientStop Color="#BE185D" Offset="0"/><GradientStop Color="#F9A8D4" Offset="1"/>
+                    </LinearGradientBrush>
+                  </Border.Background>
+                </Border>
+              </Border>
+              <TextBlock x:Name="antigravityPrimarySub" Visibility="Collapsed" Text="used" Foreground="#5C7A96"
+                         FontSize="9" FontFamily="Bahnschrift SemiBold" Margin="0,1,0,0"/>
+              <StackPanel x:Name="antigravityPrimarySparkRow" Visibility="Collapsed" Margin="0,2,0,0">
+                <Canvas x:Name="antigravityPrimarySparkCanvas" Width="250" Height="14" HorizontalAlignment="Left">
+                  <Polyline x:Name="antigravityPrimarySpark" Stroke="#F9A8D4" StrokeThickness="1.5" StrokeLineJoin="Round"/>
+                </Canvas>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Margin="0,0,0,6">
+              <Grid Margin="0,0,0,2">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="antigravitySecondaryLabel" Grid.Column="0" Text="CLAUDE/GPT"
+                           Foreground="#F9A8D4" FontSize="10" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Bottom"/>
+                <TextBlock Grid.Column="1" x:Name="antigravitySecondaryPct" Text="--" Foreground="#F1F5F9"
+                           FontSize="18" FontFamily="Bahnschrift Bold" VerticalAlignment="Bottom" Margin="0,0,4,0"/>
+                <TextBlock Grid.Column="2" x:Name="antigravitySecondaryReset" Text=""
+                           Foreground="#7BA8C8" FontSize="10" FontFamily="Consolas" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+              </Grid>
+              <Border Height="7" CornerRadius="3.5" Background="#131F33" Width="250" HorizontalAlignment="Left">
+                <Border x:Name="antigravitySecondaryBar" Height="7" CornerRadius="3.5" HorizontalAlignment="Left" Width="0">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                      <GradientStop Color="#BE185D" Offset="0"/><GradientStop Color="#F9A8D4" Offset="1"/>
+                    </LinearGradientBrush>
+                  </Border.Background>
+                </Border>
+              </Border>
+              <TextBlock x:Name="antigravitySecondarySub" Visibility="Collapsed" Text="used" Foreground="#5C7A96"
+                         FontSize="9" FontFamily="Bahnschrift SemiBold" Margin="0,1,0,0"/>
+            </StackPanel>
+            <Grid Margin="0,0,0,1">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="78"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" Text="ACCOUNT" Foreground="#7BA8C8"
+                         FontSize="10" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" x:Name="antigravityAccountText" Text="--" Foreground="#94A3B8" FontSize="11" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+            <Grid Margin="0,0,0,1">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="78"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" Text="PLAN" Foreground="#7BA8C8"
+                         FontSize="10" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" x:Name="antigravityPlanText" Text="--" Foreground="#94A3B8" FontSize="11" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="78"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" Text="CREDITS" Foreground="#7BA8C8"
+                         FontSize="10" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" x:Name="antigravityCreditsText" Text="--" Foreground="#94A3B8" FontSize="11" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+           </StackPanel>
+           <StackPanel x:Name="antigravityCompact" Visibility="Collapsed">
+            <Grid Margin="0,0,0,7">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="50"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" x:Name="antigravityPrimaryLabelC" Text="GEMINI" Foreground="#F9A8D4" FontSize="10" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center"/>
+              <Border Grid.Column="1" Height="7" CornerRadius="3.5" Background="#131F33" Width="120" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Border x:Name="antigravityPrimaryBarC" Height="7" CornerRadius="3.5" HorizontalAlignment="Left" Width="0">
+                  <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#BE185D" Offset="0"/><GradientStop Color="#F9A8D4" Offset="1"/></LinearGradientBrush></Border.Background>
+                </Border>
+              </Border>
+              <TextBlock Grid.Column="2" x:Name="antigravityPrimaryPctC" Text="--" Foreground="#F1F5F9" FontSize="13" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="6,0,0,0"/>
+            </Grid>
+            <StackPanel x:Name="antigravityPrimarySparkRowC" Visibility="Collapsed" Margin="0,0,0,7">
+              <Canvas x:Name="antigravityPrimarySparkCanvasC" Width="120" Height="14" HorizontalAlignment="Left" Margin="50,0,0,0">
+                <Polyline x:Name="antigravityPrimarySparkC" Stroke="#F9A8D4" StrokeThickness="1.5" StrokeLineJoin="Round"/>
+              </Canvas>
+            </StackPanel>
+            <Grid Margin="0,0,0,7">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="50"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" x:Name="antigravitySecondaryLabelC" Text="CLAUDE/GPT" Foreground="#F9A8D4" FontSize="10" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center"/>
+              <Border Grid.Column="1" Height="7" CornerRadius="3.5" Background="#131F33" Width="120" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Border x:Name="antigravitySecondaryBarC" Height="7" CornerRadius="3.5" HorizontalAlignment="Left" Width="0">
+                  <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#BE185D" Offset="0"/><GradientStop Color="#F9A8D4" Offset="1"/></LinearGradientBrush></Border.Background>
+                </Border>
+              </Border>
+              <TextBlock Grid.Column="2" x:Name="antigravitySecondaryPctC" Text="--" Foreground="#F1F5F9" FontSize="13" FontFamily="Bahnschrift SemiBold" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="6,0,0,0"/>
+            </Grid>
+           </StackPanel>
+          </StackPanel>
+        </StackPanel>
         </StackPanel>
         </ScrollViewer>
 
@@ -1275,6 +1547,34 @@ function Apply-UnifiedTheme([string]$name) {
     }
     $gs = $script:window.FindName('grokWeekSub')
     if ($gs) { $gs.Foreground = NewBrush ($gfg + '55') }
+
+    # Gemini + Antigravity: one hue per tile, shared by both of its bars.
+    $gmc = if ($t.GeminiColors) { $t.GeminiColors } else { @('#4338CA','#A5B4FC') }
+    $agc = if ($t.AntigravityColors) { $t.AntigravityColors } else { @('#BE185D','#F9A8D4') }
+    $script:GeminiColorsCur = $gmc
+    $script:AccentGemini = $gmc[1]
+    $script:AntigravityColorsCur = $agc
+    $script:AccentAntigravity = $agc[1]
+    foreach ($tile in @(
+        @('gemini', @('Pro','Flash'), $gmc),
+        @('antigravity', @('Primary','Secondary'), $agc)
+    )) {
+        $prefix = $tile[0]; $colors = $tile[2]
+        foreach ($k in $tile[1]) {
+            foreach ($suffix in @('', 'C')) {
+                $bar = $script:window.FindName($prefix + $k + 'Bar' + $suffix)
+                if ($bar) { $bar.Background = New-GradientBrush $colors[0] $colors[1] }
+                $lab = $script:window.FindName($prefix + $k + 'Label' + $suffix)
+                if ($lab) { $lab.Foreground = NewBrush $colors[1] }
+            }
+            $sub = $script:window.FindName($prefix + $k + 'Sub')
+            if ($sub) { $sub.Foreground = NewBrush ($colors[1] + '55') }
+        }
+        foreach ($sp in @($prefix + $tile[1][0] + 'Spark', $prefix + $tile[1][0] + 'SparkC')) {
+            $spark = $script:window.FindName($sp)
+            if ($spark) { $spark.Stroke = NewBrush $colors[1] }
+        }
+    }
     foreach ($bn in @('reqBar','reqBarC')) {
         $rb = $script:window.FindName($bn)
         if ($rb) { $rb.Background = New-GradientBrush $cc[0] $cc[1] }
@@ -1283,7 +1583,7 @@ function Apply-UnifiedTheme([string]$name) {
         $rl = $script:window.FindName($ln)
         if ($rl) { $rl.Foreground = NewBrush $cfg }
     }
-    foreach ($vn in @('claudeVersionText','codexVersionText','cursorVersionText','grokVersionText')) {
+    foreach ($vn in @('claudeVersionText','codexVersionText','cursorVersionText','grokVersionText','geminiVersionText','antigravityVersionText')) {
         $ve = $script:window.FindName($vn)
         if ($ve) { $ve.Foreground = NewBrush '#5C7A96' }
     }
@@ -1296,7 +1596,11 @@ function Apply-UnifiedTheme([string]$name) {
         @('codexFivehPct','codexFivehPctC',$script:AccentFiveh),
         @('codexWeekPct','codexWeekPctC',$script:AccentWeek),
         @('reqCount','reqCountC',$script:AccentCursor),
-        @('grokWeekPct','grokWeekPctC',$script:AccentGrok)
+        @('grokWeekPct','grokWeekPctC',$script:AccentGrok),
+        @('geminiProPct','geminiProPctC',$script:AccentGemini),
+        @('geminiFlashPct','geminiFlashPctC',$script:AccentGemini),
+        @('antigravityPrimaryPct','antigravityPrimaryPctC',$script:AccentAntigravity),
+        @('antigravitySecondaryPct','antigravitySecondaryPctC',$script:AccentAntigravity)
     )) {
         $full = $script:window.FindName($pair[0])
         $comp = $script:window.FindName($pair[1])
@@ -1842,6 +2146,127 @@ function Update-GrokSection {
     }
 }
 
+# Notes that are not auth failures (app closed, API-key mode, stale) still deserve
+# one quiet line, since these two tiles have no other way to say why they are blank.
+function Set-SectionNoteText {
+    param([string]$Name, [string]$Text)
+
+    $el = $script:window.FindName($Name)
+    if (-not $el) { return }
+    if ([string]::IsNullOrWhiteSpace($Text)) {
+        $el.Text = ''
+        $el.Visibility = [System.Windows.Visibility]::Collapsed
+        return
+    }
+    $el.Text = $Text
+    try { $el.Foreground = NewBrush '#94A3B8' } catch { }
+    $el.Visibility = [System.Windows.Visibility]::Visible
+}
+
+function Set-InfoText {
+    param([string]$Name, $Value)
+
+    $el = $script:window.FindName($Name)
+    if (-not $el) { return }
+    $text = if ($null -ne $Value -and [string]$Value -ne '') { [string]$Value } else { '--' }
+    $el.Text = $text
+    $el.ToolTip = $(if ($text -ne '--') { $text } else { $null })
+}
+
+function Format-QuotaLabel {
+    param([string]$Label, [string]$Window)
+
+    $l = if ($Label) { $Label.ToUpperInvariant() } else { '--' }
+    if ($Window) { return ('{0} {1}' -f $l, $Window.ToUpperInvariant()) }
+    return $l
+}
+
+function Update-GeminiSection {
+    $calm = Set-SectionAuthError 'geminiErrText' $script:GeminiAuthState $script:GeminiErrMsg -CliName 'gemini'
+    $s = $script:GeminiUsage
+    if (-not $calm) {
+        $note = if ($script:GeminiAuthState -ne 'ok' -and $script:GeminiErrMsg) { [string]$script:GeminiErrMsg } else { '' }
+        Set-SectionNoteText 'geminiErrText' $note
+    }
+
+    $proPct = Get-OverlayStatNote $s 'ProPct'
+    $proReset = Get-OverlayStatNote $s 'ProResetsAt'
+    $flashPct = Get-OverlayStatNote $s 'FlashPct'
+    $flashReset = Get-OverlayStatNote $s 'FlashResetsAt'
+    Set-SectionBar 'geminiProBar' 'geminiProPct' 'geminiProSub' 'geminiProReset' $proPct $proReset -AccentFg $script:AccentGemini
+    Set-CompactBar 'geminiProBarC' 'geminiProPctC' $proPct -AccentFg $script:AccentGemini
+    Set-SectionBar 'geminiFlashBar' 'geminiFlashPct' 'geminiFlashSub' 'geminiFlashReset' $flashPct $flashReset -AccentFg $script:AccentGemini
+    Set-CompactBar 'geminiFlashBarC' 'geminiFlashPctC' $flashPct -AccentFg $script:AccentGemini
+    Set-Spark 'geminiProSpark' 'geminiProSparkCanvas' 'gemini_pro' 'geminiProSparkRow'
+    Set-Spark 'geminiProSparkC' 'geminiProSparkCanvasC' 'gemini_pro' 'geminiProSparkRowC'
+
+    $proLabel = $script:window.FindName('geminiProLabel')
+    if ($proLabel) {
+        $model = Get-OverlayStatNote $s 'ProModel'
+        $proLabel.ToolTip = $(if ($model) { "Tightest Pro model: $model" } else { $null })
+    }
+    $flashLabel = $script:window.FindName('geminiFlashLabel')
+    if ($flashLabel) {
+        $model = Get-OverlayStatNote $s 'FlashModel'
+        $flashLabel.ToolTip = $(if ($model) { "Tightest Flash model: $model" } else { $null })
+    }
+
+    Set-InfoText 'geminiAccountText' (Get-OverlayStatNote $s 'Email')
+    Set-InfoText 'geminiPlanText' (Get-OverlayStatNote $s 'PlanType')
+    $hd = $script:window.FindName('geminiHeaderDetail')
+    if ($hd) { $hd.Text = $(if ($s) { Format-Reset $proReset } else { '' }) }
+}
+
+function Update-AntigravitySection {
+    $s = $script:AntigravityUsage
+    $state = [string]$script:AntigravityAuthState
+    $note = ''
+    if ($state -ne 'ok' -and $script:AntigravityErrMsg) { $note = [string]$script:AntigravityErrMsg }
+    if ($state -in @('idle', 'stale') -and $s) {
+        # App closed: keep the last reading, but say how old it is.
+        $at = Get-OverlayStatNote $s 'ObservedAt'
+        $when = ''
+        if ($at) { try { $when = ([datetimeoffset]::Parse([string]$at)).LocalDateTime.ToString('h:mm tt') } catch { } }
+        $lead = if ($state -eq 'idle') { 'Antigravity closed' } else { 'Quota unavailable' }
+        $note = if ($when) { "$lead - last reading $when" } else { "$lead - showing last reading" }
+    }
+    Set-SectionNoteText 'antigravityErrText' $note
+
+    $p1 = Get-OverlayStatNote $s 'PrimaryPct'
+    $r1 = Get-OverlayStatNote $s 'PrimaryResetsAt'
+    $p2 = Get-OverlayStatNote $s 'SecondaryPct'
+    $r2 = Get-OverlayStatNote $s 'SecondaryResetsAt'
+    Set-SectionBar 'antigravityPrimaryBar' 'antigravityPrimaryPct' 'antigravityPrimarySub' 'antigravityPrimaryReset' $p1 $r1 -AccentFg $script:AccentAntigravity
+    Set-CompactBar 'antigravityPrimaryBarC' 'antigravityPrimaryPctC' $p1 -AccentFg $script:AccentAntigravity
+    Set-SectionBar 'antigravitySecondaryBar' 'antigravitySecondaryPct' 'antigravitySecondarySub' 'antigravitySecondaryReset' $p2 $r2 -AccentFg $script:AccentAntigravity
+    Set-CompactBar 'antigravitySecondaryBarC' 'antigravitySecondaryPctC' $p2 -AccentFg $script:AccentAntigravity
+    Set-Spark 'antigravityPrimarySpark' 'antigravityPrimarySparkCanvas' 'antigravity_primary' 'antigravityPrimarySparkRow'
+    Set-Spark 'antigravityPrimarySparkC' 'antigravityPrimarySparkCanvasC' 'antigravity_primary' 'antigravityPrimarySparkRowC'
+
+    foreach ($spec in @(
+        @('antigravityPrimaryLabel', 'antigravityPrimaryLabelC', 'PrimaryLabel', 'PrimaryWindow', 'GEMINI'),
+        @('antigravitySecondaryLabel', 'antigravitySecondaryLabelC', 'SecondaryLabel', 'SecondaryWindow', 'CLAUDE/GPT')
+    )) {
+        $label = Get-OverlayStatNote $s $spec[2]
+        if (-not $label) { $label = $spec[4] }
+        $window = Get-OverlayStatNote $s $spec[3]
+        $full = $script:window.FindName($spec[0])
+        if ($full) { $full.Text = Format-QuotaLabel $label $window }
+        $comp = $script:window.FindName($spec[1])
+        if ($comp) {
+            $short = ([string]$label).ToUpperInvariant()
+            if ($short -eq 'CLAUDE/GPT') { $short = 'CL/GPT' }
+            $comp.Text = $short
+        }
+    }
+
+    Set-InfoText 'antigravityAccountText' (Get-OverlayStatNote $s 'Email')
+    Set-InfoText 'antigravityPlanText' (Get-OverlayStatNote $s 'PlanType')
+    Set-InfoText 'antigravityCreditsText' (Get-OverlayStatNote $s 'PromptCredits')
+    $hd = $script:window.FindName('antigravityHeaderDetail')
+    if ($hd) { $hd.Text = $(if ($s) { Format-Reset $r1 } else { '' }) }
+}
+
 function Update-CursorSection {
     # MODELS / OTHER / on-demand from usage-summary (Plan & Usage).
     # Do not paint from legacy usage.gpt-4 numRequests/maxRequestUsage (null → 0/0).
@@ -2018,6 +2443,8 @@ function Update-AllSections {
         codex  = $script:CodexAuthState
         cursor = $script:AuthState
         grok   = $script:GrokAuthState
+        gemini = $script:GeminiAuthState
+        antigravity = $script:AntigravityAuthState
     }
     # Worst status among the sections the user enabled. A hidden provider -
     # Claude included - never surfaces its auth/stale/error in the top chrome.
@@ -2036,6 +2463,8 @@ function Update-AllSections {
     Update-CodexSection
     Update-CursorSection
     Update-GrokSection
+    if (Get-Command Update-GeminiSection -ErrorAction SilentlyContinue) { Update-GeminiSection }
+    if (Get-Command Update-AntigravitySection -ErrorAction SilentlyContinue) { Update-AntigravitySection }
     if (Get-Command Update-ProviderVersionLabels -ErrorAction SilentlyContinue) { Update-ProviderVersionLabels }
 
     if (Get-Command Sync-CompactModeBodies -ErrorAction SilentlyContinue) { Sync-CompactModeBodies }
@@ -2069,6 +2498,8 @@ function Set-SectionStatusDots($Statuses) {
         codex  = @{ Message = $script:CodexErrMsg;  LastFetch = '' }
         cursor = @{ Message = $script:CursorErrMsg; LastFetch = $script:CursorLastFetch }
         grok   = @{ Message = $script:GrokErrMsg;   LastFetch = '' }
+        gemini = @{ Message = $script:GeminiErrMsg; LastFetch = '' }
+        antigravity = @{ Message = $script:AntigravityErrMsg; LastFetch = '' }
     }
     foreach ($key in $script:StatusProviderOrder) {
         $el = $script:window.FindName($key + 'StatusDot')

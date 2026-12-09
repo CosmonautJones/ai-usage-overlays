@@ -167,6 +167,49 @@ function Get-CursorAppVersionCached {
     }
 }
 
+function Resolve-AntigravityAppExePath {
+    $pf = ${env:ProgramFiles}
+    foreach ($p in @(
+        $(if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Programs\Antigravity\Antigravity.exe' }),
+        $(if ($pf) { Join-Path $pf 'Antigravity\Antigravity.exe' }),
+        $(if ($pf) { Join-Path $pf 'Google\Antigravity\Antigravity.exe' })
+    )) {
+        if ($p -and (Test-Path -LiteralPath $p)) { return $p }
+    }
+    $cmd = Get-Command -Name antigravity -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd) {
+        $src = if ($cmd.PSObject.Properties['Source'] -and $cmd.Source) { [string]$cmd.Source } elseif ($cmd.PSObject.Properties['Path']) { [string]$cmd.Path } else { $null }
+        if ($src) {
+            try {
+                $dir = Split-Path -Parent $src
+                for ($i = 0; $i -lt 5 -and $dir; $i++) {
+                    $exe = Join-Path $dir 'Antigravity.exe'
+                    if (Test-Path -LiteralPath $exe) { return $exe }
+                    $dir = Split-Path -Parent $dir
+                }
+            } catch { }
+        }
+    }
+    return $null
+}
+
+function Get-AntigravityAppVersionCached {
+    Get-CachedProviderVersion -Key 'app:antigravity' -Resolver {
+        $exe = Resolve-AntigravityAppExePath
+        if (-not $exe) { return $null }
+        try {
+            $info = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
+            foreach ($cand in @($info.ProductVersion, $info.FileVersion)) {
+                if ($cand) {
+                    $label = Format-ProviderVersionLabel ([string]$cand)
+                    if ($label -ne '--') { return $label }
+                }
+            }
+        } catch { }
+        return (Get-CursorPackageJsonVersion $exe)
+    }
+}
+
 
 function Format-ProviderPlanLabel {
     param($Raw)
@@ -240,6 +283,16 @@ function Get-ProviderPlanLabel {
             if (-not $s) { return $null }
             return Format-ProviderPlanLabel (Get-ProviderStatNote $s 'PlanType')
         }
+        '^(?i)gemini$' {
+            $s = $script:GeminiUsage
+            if (-not $s) { return $null }
+            return Format-ProviderPlanLabel (Get-ProviderStatNote $s 'PlanShort')
+        }
+        '^(?i)antigravity$' {
+            $s = $script:AntigravityUsage
+            if (-not $s) { return $null }
+            return Format-ProviderPlanLabel (Get-ProviderStatNote $s 'PlanType')
+        }
         '^(?i)codex$' {
             $s = $script:CodexStats
             if (-not $s) { return $null }
@@ -274,6 +327,8 @@ function Update-ProviderVersionLabels {
         @{ El = 'codexVersionText';  Provider = 'codex';  Show = $true;       Get = { Get-ProviderCliVersionCached 'codex' } }
         @{ El = 'cursorVersionText'; Provider = 'cursor'; Show = $true;       Get = { Get-CursorAppVersionCached } }
         @{ El = 'grokVersionText';   Provider = 'grok';   Show = $true;       Get = { Get-ProviderCliVersionCached 'grok' } }
+        @{ El = 'geminiVersionText'; Provider = 'gemini'; Show = $true;       Get = { Get-ProviderCliVersionCached 'gemini' } }
+        @{ El = 'antigravityVersionText'; Provider = 'antigravity'; Show = $true; Get = { Get-AntigravityAppVersionCached } }
     )
 
     foreach ($spec in $specs) {

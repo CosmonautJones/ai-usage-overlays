@@ -145,6 +145,8 @@ function Get-UsageReportLines {
         $CursorSummary = $script:SummaryData,
         $CursorLocal = $script:LocalData,
         $GrokUsage = $script:GrokUsage,
+        $GeminiUsage = $script:GeminiUsage,
+        $AntigravityUsage = $script:AntigravityUsage,
         $Sections,
         [int]$ModelDetailLimit = 0
     )
@@ -165,7 +167,7 @@ function Get-UsageReportLines {
 
     $lines = [System.Collections.Generic.List[string]]::new()
     if (Get-Command Get-UnifiedExportLines -ErrorAction SilentlyContinue) {
-        foreach ($line in @(Get-UnifiedExportLines -GeneratedAt $GeneratedAt -AppVersion $AppVersion -ClaudeIdentity $ClaudeIdentity -ClaudeUsage $ClaudeUsage -ClaudeStats $ClaudeStats -CodexStats $CodexStats -CursorSummary $CursorSummary -CursorLocal $CursorLocal -GrokUsage $GrokUsage -Sections $Sections -ModelDetailLimit $ModelDetailLimit)) {
+        foreach ($line in @(Get-UnifiedExportLines -GeneratedAt $GeneratedAt -AppVersion $AppVersion -ClaudeIdentity $ClaudeIdentity -ClaudeUsage $ClaudeUsage -ClaudeStats $ClaudeStats -CodexStats $CodexStats -CursorSummary $CursorSummary -CursorLocal $CursorLocal -GrokUsage $GrokUsage -GeminiUsage $GeminiUsage -AntigravityUsage $AntigravityUsage -Sections $Sections -ModelDetailLimit $ModelDetailLimit)) {
             $lines.Add([string]$line)
         }
     }

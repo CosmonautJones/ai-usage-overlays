@@ -2,12 +2,14 @@
 # Calm WinForms checklist. Persists via Cfg.Sections + Save-UnifiedState.
 
 function Get-DefaultUnifiedSections {
-    # Demo / stranger path: Claude off until chosen. Codex/Cursor/Grok on.
+    # Demo / stranger path: Claude off until chosen. Everything else on.
     @{
         claude = $false
         codex  = $true
         cursor = $true
         grok   = $true
+        gemini = $true
+        antigravity = $true
     }
 }
 
@@ -62,7 +64,7 @@ function Show-ProviderPickerDialog {
     $form.MaximizeBox = $false
     $form.MinimizeBox = $false
     $form.ShowInTaskbar = $true
-    $form.ClientSize = New-Object System.Drawing.Size(340, 280)
+    $form.ClientSize = New-Object System.Drawing.Size(340, 336)
     $form.BackColor = [System.Drawing.Color]::FromArgb(15, 23, 42)
     $form.ForeColor = [System.Drawing.Color]::FromArgb(226, 232, 240)
     $form.Font = New-Object System.Drawing.Font('Segoe UI', 10)
@@ -87,6 +89,8 @@ function Show-ProviderPickerDialog {
         @('codex', 'Codex'),
         @('cursor', 'Cursor'),
         @('grok', 'Grok'),
+        @('gemini', 'Gemini CLI'),
+        @('antigravity', 'Antigravity'),
         @('claude', 'Claude')
     )) {
         $key = $pair[0]
@@ -105,7 +109,7 @@ function Show-ProviderPickerDialog {
     $ok = New-Object System.Windows.Forms.Button
     $ok.Text = 'Continue'
     $ok.DialogResult = [System.Windows.Forms.DialogResult]::OK
-    $ok.Location = New-Object System.Drawing.Point(110, 220)
+    $ok.Location = New-Object System.Drawing.Point(110, 276)
     $ok.Size = New-Object System.Drawing.Size(120, 30)
     $ok.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
     $ok.BackColor = [System.Drawing.Color]::FromArgb(30, 58, 95)
@@ -121,7 +125,7 @@ function Show-ProviderPickerDialog {
     if ($result -ne [System.Windows.Forms.DialogResult]::OK) { return $null }
 
     $out = @{}
-    foreach ($key in @('claude', 'codex', 'cursor', 'grok')) {
+    foreach ($key in @('claude', 'codex', 'cursor', 'grok', 'gemini', 'antigravity')) {
         $out[$key] = [bool]$checks[$key].Checked
     }
     # Keep at least one tile so the HUD isn't an empty shell.

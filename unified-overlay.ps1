@@ -1,6 +1,6 @@
 <#
     Unified AI Usage Overlay
-    A single always-on-top HUD showing Claude Code, Codex, Cursor, and Grok usage.
+    A single always-on-top HUD showing Claude Code, Codex, Cursor, Grok, Gemini CLI, and Antigravity usage.
     Right-click the panel for all options.
 
     Usage:
@@ -16,16 +16,20 @@ param(
     [switch]$Json,
     [switch]$Snapshot,
     [switch]$NoHud,
-    [ValidateSet('Claude', 'Codex', 'Cursor', 'Grok')]
-    [string[]]$Provider = @('Claude', 'Codex', 'Cursor', 'Grok'),
+    [ValidateSet('Claude', 'Codex', 'Cursor', 'Grok', 'Gemini', 'Antigravity')]
+    [string[]]$Provider = @('Claude', 'Codex', 'Cursor', 'Grok', 'Gemini', 'Antigravity'),
     [switch]$ClaudeOnly,
     [switch]$CodexOnly,
     [switch]$CursorOnly,
     [switch]$GrokOnly,
+    [switch]$GeminiOnly,
+    [switch]$AntigravityOnly,
     [int]$TimeoutSec = 20,
     [int]$ClaudeTimeoutSec = 0,
     [int]$CursorTimeoutSec = 0,
     [int]$GrokTimeoutSec = 0,
+    [int]$GeminiTimeoutSec = 0,
+    [int]$AntigravityTimeoutSec = 0,
     [switch]$Background   # set on self-relaunch to break infinite-loop
 )
 
@@ -142,7 +146,9 @@ function Resolve-SnapshotProviders {
         [switch]$ClaudeOnly,
         [switch]$CodexOnly,
         [switch]$CursorOnly,
-        [switch]$GrokOnly
+        [switch]$GrokOnly,
+        [switch]$GeminiOnly,
+        [switch]$AntigravityOnly
     )
 
     $selected = [ordered]@{
@@ -150,13 +156,17 @@ function Resolve-SnapshotProviders {
         codex  = $false
         cursor = $false
         grok   = $false
+        gemini = $false
+        antigravity = $false
     }
 
-    if ($ClaudeOnly -or $CodexOnly -or $CursorOnly -or $GrokOnly) {
+    if ($ClaudeOnly -or $CodexOnly -or $CursorOnly -or $GrokOnly -or $GeminiOnly -or $AntigravityOnly) {
         if ($ClaudeOnly) { $selected.claude = $true }
         if ($CodexOnly)  { $selected.codex  = $true }
         if ($CursorOnly) { $selected.cursor = $true }
         if ($GrokOnly)   { $selected.grok   = $true }
+        if ($GeminiOnly) { $selected.gemini = $true }
+        if ($AntigravityOnly) { $selected.antigravity = $true }
         return $selected
     }
 
@@ -166,6 +176,8 @@ function Resolve-SnapshotProviders {
             '^Codex$'  { $selected.codex  = $true; break }
             '^Cursor$' { $selected.cursor = $true; break }
             '^Grok$'   { $selected.grok   = $true; break }
+            '^Gemini$' { $selected.gemini = $true; break }
+            '^Antigravity$' { $selected.antigravity = $true; break }
         }
     }
 
@@ -174,15 +186,19 @@ function Resolve-SnapshotProviders {
 
 function Invoke-OverlaySnapshot {
     param(
-        [string[]]$Provider = @('Claude', 'Codex', 'Cursor', 'Grok'),
+        [string[]]$Provider = @('Claude', 'Codex', 'Cursor', 'Grok', 'Gemini', 'Antigravity'),
         [switch]$ClaudeOnly,
         [switch]$CodexOnly,
         [switch]$CursorOnly,
         [switch]$GrokOnly,
+        [switch]$GeminiOnly,
+        [switch]$AntigravityOnly,
         [int]$TimeoutSec = 20,
         [int]$ClaudeTimeoutSec = 0,
         [int]$CursorTimeoutSec = 0,
-        [int]$GrokTimeoutSec = 0
+        [int]$GrokTimeoutSec = 0,
+        [int]$GeminiTimeoutSec = 0,
+        [int]$AntigravityTimeoutSec = 0
     )
 
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -196,6 +212,8 @@ function Invoke-OverlaySnapshot {
     . (Join-Path $script:AppDir 'src\CodexData.ps1')
     . (Join-Path $script:AppDir 'src\CursorData.ps1')
     . (Join-Path $script:AppDir 'src\GrokData.ps1')
+    . (Join-Path $script:AppDir 'src\GeminiData.ps1')
+    . (Join-Path $script:AppDir 'src\AntigravityData.ps1')
     . (Join-Path $script:AppDir 'src\Update.ps1')
     . (Join-Path $script:AppDir 'src\ProviderLinks.ps1')
     . (Join-Path $script:AppDir 'src\Export.ps1')
@@ -214,12 +232,20 @@ function Invoke-OverlaySnapshot {
     $script:GrokAuthState = 'init'
     $script:GrokErrMsg = ''
     $script:GrokUsage = $null
+    $script:GeminiAuthState = 'init'
+    $script:GeminiErrMsg = ''
+    $script:GeminiUsage = $null
+    $script:AntigravityAuthState = 'init'
+    $script:AntigravityErrMsg = ''
+    $script:AntigravityUsage = $null
 
-    $selectedProviders = Resolve-SnapshotProviders -Provider $Provider -ClaudeOnly:$ClaudeOnly -CodexOnly:$CodexOnly -CursorOnly:$CursorOnly -GrokOnly:$GrokOnly
+    $selectedProviders = Resolve-SnapshotProviders -Provider $Provider -ClaudeOnly:$ClaudeOnly -CodexOnly:$CodexOnly -CursorOnly:$CursorOnly -GrokOnly:$GrokOnly -GeminiOnly:$GeminiOnly -AntigravityOnly:$AntigravityOnly
     $defaultTimeout = Limit-SnapshotTimeoutSec -Value $TimeoutSec
     $claudeTimeout = Limit-SnapshotTimeoutSec -Value $ClaudeTimeoutSec -Default $defaultTimeout
     $cursorTimeout = Limit-SnapshotTimeoutSec -Value $CursorTimeoutSec -Default $defaultTimeout
     $grokTimeout = Limit-SnapshotTimeoutSec -Value $GrokTimeoutSec -Default $defaultTimeout
+    $geminiTimeout = Limit-SnapshotTimeoutSec -Value $GeminiTimeoutSec -Default $defaultTimeout
+    $antigravityTimeout = Limit-SnapshotTimeoutSec -Value $AntigravityTimeoutSec -Default $defaultTimeout
 
     Load-History
     $claudeError = $null
@@ -228,6 +254,8 @@ function Invoke-OverlaySnapshot {
     $cursorUsageError = $null
     $cursorStatsError = $null
     $grokError = $null
+    $geminiError = $null
+    $antigravityError = $null
 
     if ($selectedProviders['claude']) {
         $claudeError = Invoke-SafeSnapshotStep 'Claude usage' { Get-Usage -TimeoutSec $claudeTimeout -Force }
@@ -243,6 +271,12 @@ function Invoke-OverlaySnapshot {
     if ($selectedProviders['grok']) {
         $grokError = Invoke-SafeSnapshotStep 'Grok usage' { [void](Get-GrokLiveUsage -TimeoutSec $grokTimeout) }
     }
+    if ($selectedProviders['gemini']) {
+        $geminiError = Invoke-SafeSnapshotStep 'Gemini usage' { [void](Get-GeminiLiveUsage -TimeoutSec $geminiTimeout) }
+    }
+    if ($selectedProviders['antigravity']) {
+        $antigravityError = Invoke-SafeSnapshotStep 'Antigravity usage' { [void](Get-AntigravityLiveUsage -TimeoutSec $antigravityTimeout) }
+    }
 
     if (Get-Command Complete-UnifiedHistoryPoll -ErrorAction SilentlyContinue) {
         Complete-UnifiedHistoryPoll
@@ -253,6 +287,8 @@ function Invoke-OverlaySnapshot {
         codex  = New-SkippedProviderSnapshot
         cursor = New-SkippedProviderSnapshot
         grok   = New-SkippedProviderSnapshot
+        gemini = New-SkippedProviderSnapshot
+        antigravity = New-SkippedProviderSnapshot
     }
 
     if ($selectedProviders['claude']) {
@@ -317,11 +353,41 @@ function Invoke-OverlaySnapshot {
             -Usage $script:GrokUsage `
             -FetchError $grokError
     }
+    if ($selectedProviders['gemini']) {
+        $geminiStatus =
+            if ($script:GeminiAuthState -eq 'notoken') { 'unavailable' }
+            elseif (Test-ProviderAuthFailed $script:GeminiAuthState) { $script:GeminiAuthState }
+            elseif ($script:GeminiAuthState -eq 'stale') { 'stale' }
+            elseif ($script:GeminiUsage) { 'ok' }
+            elseif ($geminiError) { 'error' }
+            else { $script:GeminiAuthState }
+
+        $providers.gemini = New-GeminiProviderSnapshot `
+            -Status $geminiStatus `
+            -Message $script:GeminiErrMsg `
+            -Usage $script:GeminiUsage `
+            -FetchError $geminiError
+    }
+    if ($selectedProviders['antigravity']) {
+        $antigravityStatus =
+            if ($script:AntigravityAuthState -eq 'idle') { 'unavailable' }
+            elseif (Test-ProviderAuthFailed $script:AntigravityAuthState) { $script:AntigravityAuthState }
+            elseif ($script:AntigravityAuthState -eq 'stale') { 'stale' }
+            elseif ($script:AntigravityUsage) { 'ok' }
+            elseif ($antigravityError) { 'error' }
+            else { $script:AntigravityAuthState }
+
+        $providers.antigravity = New-AntigravityProviderSnapshot `
+            -Status $antigravityStatus `
+            -Message $script:AntigravityErrMsg `
+            -Usage $script:AntigravityUsage `
+            -FetchError $antigravityError
+    }
 
     $snapshot = New-UnifiedSnapshotDocument `
         -AppVersion $script:AppVersion `
         -SelectedProviders $selectedProviders `
-        -Timeouts ([ordered]@{ claude = $claudeTimeout; cursor = $cursorTimeout; grok = $grokTimeout }) `
+        -Timeouts ([ordered]@{ claude = $claudeTimeout; cursor = $cursorTimeout; grok = $grokTimeout; gemini = $geminiTimeout; antigravity = $antigravityTimeout }) `
         -Providers $providers
 
     $snapshot | ConvertTo-Json -Depth 12
@@ -337,7 +403,7 @@ if ($Install) {
 }
 
 if ($Json -or $Snapshot -or $NoHud) {
-    Invoke-OverlaySnapshot -Provider $Provider -ClaudeOnly:$ClaudeOnly -CodexOnly:$CodexOnly -CursorOnly:$CursorOnly -GrokOnly:$GrokOnly -TimeoutSec $TimeoutSec -ClaudeTimeoutSec $ClaudeTimeoutSec -CursorTimeoutSec $CursorTimeoutSec -GrokTimeoutSec $GrokTimeoutSec
+    Invoke-OverlaySnapshot -Provider $Provider -ClaudeOnly:$ClaudeOnly -CodexOnly:$CodexOnly -CursorOnly:$CursorOnly -GrokOnly:$GrokOnly -GeminiOnly:$GeminiOnly -AntigravityOnly:$AntigravityOnly -TimeoutSec $TimeoutSec -ClaudeTimeoutSec $ClaudeTimeoutSec -CursorTimeoutSec $CursorTimeoutSec -GrokTimeoutSec $GrokTimeoutSec -GeminiTimeoutSec $GeminiTimeoutSec -AntigravityTimeoutSec $AntigravityTimeoutSec
     return
 }
 
@@ -374,6 +440,8 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase,
 . (Join-Path $script:AppDir 'src\CodexData.ps1')
 . (Join-Path $script:AppDir 'src\CursorData.ps1')
 . (Join-Path $script:AppDir 'src\GrokData.ps1')
+. (Join-Path $script:AppDir 'src\GeminiData.ps1')
+. (Join-Path $script:AppDir 'src\AntigravityData.ps1')
 . (Join-Path $script:AppDir 'src\ProviderLogin.ps1')
 . (Join-Path $script:AppDir 'src\ProviderLaunch.ps1')
 . (Join-Path $script:AppDir 'src\ProviderVersions.ps1')
@@ -524,6 +592,45 @@ $script:GrokUsageScript = {
     }
 }
 
+$script:GeminiUsageScript = {
+    param([string]$AppDir, [string]$ErrLog, [int]$UsageTimeoutSec = 20)
+
+    $script:AppDir = $AppDir
+    $script:ErrLog = $ErrLog
+
+    . (Join-Path $AppDir 'src\Config.ps1')
+    . (Join-Path $AppDir 'src\GeminiData.ps1')
+
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    [void](Get-GeminiLiveUsage -TimeoutSec $UsageTimeoutSec)
+
+    @{
+        Kind            = 'GeminiUsage'
+        GeminiUsage     = $script:GeminiUsage
+        GeminiAuthState = $script:GeminiAuthState
+        GeminiErrMsg    = $script:GeminiErrMsg
+    }
+}
+
+$script:AntigravityUsageScript = {
+    param([string]$AppDir, [string]$ErrLog, [int]$UsageTimeoutSec = 20)
+
+    $script:AppDir = $AppDir
+    $script:ErrLog = $ErrLog
+
+    . (Join-Path $AppDir 'src\Config.ps1')
+    . (Join-Path $AppDir 'src\AntigravityData.ps1')
+
+    [void](Get-AntigravityLiveUsage -TimeoutSec $UsageTimeoutSec)
+
+    @{
+        Kind                 = 'AntigravityUsage'
+        AntigravityUsage     = $script:AntigravityUsage
+        AntigravityAuthState = $script:AntigravityAuthState
+        AntigravityErrMsg    = $script:AntigravityErrMsg
+    }
+}
+
 $script:pollJobs = @{}
 $script:pollJobStartedAt = @{}
 $script:LastClaudeUsageSignature = $null
@@ -626,6 +733,16 @@ function Start-AllRefreshJobs {
         @{
             Kind       = 'GrokUsage'
             Script     = $script:GrokUsageScript
+            Arguments  = @($script:AppDir, $script:ErrLog, $UsageTimeoutSec)
+        }
+        @{
+            Kind       = 'GeminiUsage'
+            Script     = $script:GeminiUsageScript
+            Arguments  = @($script:AppDir, $script:ErrLog, $UsageTimeoutSec)
+        }
+        @{
+            Kind       = 'AntigravityUsage'
+            Script     = $script:AntigravityUsageScript
             Arguments  = @($script:AppDir, $script:ErrLog, $UsageTimeoutSec)
         }
     )
@@ -747,6 +864,17 @@ function Complete-RefreshJobs {
                         $script:GrokUsage = $r['GrokUsage']
                         $script:GrokAuthState = $r['GrokAuthState']
                         $script:GrokErrMsg = $r['GrokErrMsg']
+                    }
+                    'GeminiUsage' {
+                        $script:GeminiUsage = $r['GeminiUsage']
+                        $script:GeminiAuthState = $r['GeminiAuthState']
+                        $script:GeminiErrMsg = $r['GeminiErrMsg']
+                    }
+                    'AntigravityUsage' {
+                        $script:AntigravityUsage = Resolve-AntigravityUsageState `
+                            -Previous $script:AntigravityUsage -Incoming $r['AntigravityUsage'] -State ([string]$r['AntigravityAuthState'])
+                        $script:AntigravityAuthState = $r['AntigravityAuthState']
+                        $script:AntigravityErrMsg = $r['AntigravityErrMsg']
                     }
                     default {
                         Write-Log "Complete-RefreshJobs: unknown result kind '$resultKind'."

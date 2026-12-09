@@ -44,7 +44,7 @@ function Wire-UnifiedWindowEvents {
         Show-ContextMenuAtWpfPointer $e
     })
 
-    foreach ($pair in @(@('claudeHeader','claude'), @('codexHeader','codex'), @('cursorHeader','cursor'), @('grokHeader','grok'))) {
+    foreach ($pair in @(@('claudeHeader','claude'), @('codexHeader','codex'), @('cursorHeader','cursor'), @('grokHeader','grok'), @('geminiHeader','gemini'), @('antigravityHeader','antigravity'))) {
         $headerName = $pair[0]
         $sectionKey = $pair[1]
         $header = $script:window.FindName($headerName)
@@ -944,7 +944,7 @@ $miChooseProviders = New-StripItem 'Choose providers…' {
 }
 [void]$miProviders.DropDownItems.Add($miChooseProviders)
 [void]$miProviders.DropDownItems.Add((New-Object System.Windows.Forms.ToolStripSeparator))
-foreach ($pair in @(@('Claude','claude'), @('Codex','codex'), @('Cursor','cursor'), @('Grok','grok'))) {
+foreach ($pair in @(@('Claude','claude'), @('Codex','codex'), @('Cursor','cursor'), @('Grok','grok'), @('Gemini CLI','gemini'), @('Antigravity','antigravity'))) {
     $label = $pair[0]
     $key = $pair[1]
     $item = New-StripItem $label ([scriptblock]::Create("`$visible = -not (Get-SectionVisible '$key'); Set-SectionVisible '$key' `$visible; `$script:Cfg.Sections['$key'] = `$visible; Save-UnifiedState; Sync-SectionMenuItems"))
@@ -980,9 +980,9 @@ foreach ($pair in @(@('Claude','claude'), @('Codex','codex'), @('Grok','grok'), 
 [void]$script:ctxStrip.Items.Add($miOpen)
 Sync-ProviderLaunchMenuItems
 
-# Log in: spawn a visible CLI (`claude login` / `codex login` / `grok login`).
+# Log in: spawn a visible CLI (`claude login` / `codex login` / `grok login` / `gemini`).
 $miLogin = New-StripItem 'Log in' $null
-foreach ($pair in @(@('Claude','claude'), @('Codex','codex'), @('Grok','grok'))) {
+foreach ($pair in @(@('Claude','claude'), @('Codex','codex'), @('Grok','grok'), @('Gemini','gemini'))) {
     $provider = $pair[0]
     $cli = $pair[1]
     $sub = New-StripItem (Get-ProviderLoginMenuCaption -CliName $cli -Resolved $null) ([scriptblock]::Create("Invoke-ProviderLogin -Provider '$provider' -CliName '$cli'"))
