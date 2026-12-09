@@ -11,7 +11,7 @@ $script:WarnPct        = 80
 $script:CritPct        = 95
 $script:WorkdayStartHour = 8
 $script:WorkdayEndHour   = 18
-$script:AppVersion     = '0.4.3'
+$script:AppVersion     = '0.5.0'
 $script:RepoOwner      = 'CosmonautJones'
 $script:RepoName       = 'ai-usage-overlays'
 # master: the latest master commit is the latest installable release.
@@ -395,6 +395,43 @@ foreach ($k in $script:GrokPalette.Keys) {
     }
 }
 $script:GrokColorsCur = @('#A16207','#FDE68A')
+
+# Gemini (CLI) and Antigravity bar colors per theme. Each tile owns one hue,
+# kept clear of the Claude/Codex/Cursor/Grok bars in the same theme.
+$script:GeminiPalette = [ordered]@{
+    'Deep Space'    = @('#4338CA','#A5B4FC')
+    'TravOS'        = @('#1E40AF','#93C5FD')
+    'Ocean'         = @('#3730A3','#C7D2FE')
+    'Mono'          = @('#3F3F46','#A1A1AA')
+    'Black & White' = @('#404040','#D4D4D4')
+    'Catppuccin'    = @('#7287FD','#B4BEFE')
+    'Synthwave'     = @('#4F46E5','#818CF8')
+    'Nord'          = @('#5E81AC','#81A1C1')
+    'Dracula'       = @('#6272A4','#BD93F9')
+    'Rose Sunset'   = @('#6D28D9','#C4B5FD')
+}
+$script:AntigravityPalette = [ordered]@{
+    'Deep Space'    = @('#BE185D','#F9A8D4')
+    'TravOS'        = @('#9D174D','#F472B6')
+    'Ocean'         = @('#0F766E','#5EEAD4')
+    'Mono'          = @('#52525B','#E4E4E7')
+    'Black & White' = @('#525252','#E5E5E5')
+    'Catppuccin'    = @('#EA76CB','#F5C2E7')
+    'Synthwave'     = @('#DB2777','#F0ABFC')
+    'Nord'          = @('#B48EAD','#D8DEE9')
+    'Dracula'       = @('#FF79C6','#FFB8E0')
+    'Rose Sunset'   = @('#0E7490','#67E8F9')
+}
+foreach ($k in $script:GeminiPalette.Keys) {
+    if ($script:Themes.Contains($k)) {
+        $script:Themes[$k].GeminiColors      = $script:GeminiPalette[$k]
+        $script:Themes[$k].AntigravityColors = $script:AntigravityPalette[$k]
+    }
+}
+$script:GeminiColorsCur      = @('#4338CA','#A5B4FC')
+$script:AntigravityColorsCur = @('#BE185D','#F9A8D4')
+$script:AccentGemini      = '#A5B4FC'
+$script:AccentAntigravity = '#F9A8D4'
 
 
 # ---------------------------------------------------------------------------

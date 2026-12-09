@@ -1,6 +1,6 @@
 # UnifiedState.ps1 - settings persistence, window positioning, and clipboard export
 
-$script:UnifiedSectionKeys = @('claude', 'codex', 'cursor', 'grok')
+$script:UnifiedSectionKeys = @('claude', 'codex', 'cursor', 'grok', 'gemini', 'antigravity')
 
 if (-not $script:Cfg) { $script:Cfg = @{} }
 $script:UnifiedStateNeedsRepair = $false
@@ -223,6 +223,8 @@ function Apply-UnifiedSettings {
                 'fivehSparkRow','weekSparkRow','fivehSparkRowC','weekSparkRowC',
                 'codexFivehSparkRow','codexWeekSparkRow','codexFivehSparkRowC','codexWeekSparkRowC',
                 'grokWeekSparkRow','grokWeekSparkRowC',
+                'geminiProSparkRow','geminiProSparkRowC',
+                'antigravityPrimarySparkRow','antigravityPrimarySparkRowC',
                 'cursorReqSparkRow','cursorReqSparkRowC'
             )
         }
@@ -459,6 +461,8 @@ function Copy-Stats {
         -CursorSummary $script:SummaryData `
         -CursorLocal $script:LocalData `
         -GrokUsage $script:GrokUsage `
+        -GeminiUsage $script:GeminiUsage `
+        -AntigravityUsage $script:AntigravityUsage `
         -Sections $sections
 
     [System.Windows.Clipboard]::SetText(($lines -join "`n"))

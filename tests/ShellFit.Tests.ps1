@@ -44,7 +44,8 @@ Describe 'Shell markup carries the scroll region' {
 
     It 'starts every bar sub-label collapsed' {
         foreach ($n in 'fivehSub', 'weekSub', 'fabSub', 'opusSub',
-                       'codexFivehSub', 'codexWeekSub', 'reqSub', 'grokWeekSub') {
+                       'codexFivehSub', 'codexWeekSub', 'reqSub', 'grokWeekSub',
+                       'geminiProSub', 'geminiFlashSub', 'antigravityPrimarySub', 'antigravitySecondarySub') {
             $script:ShellSource |
                 Should -Match ('x:Name="{0}" Visibility="Collapsed"' -f $n)
         }

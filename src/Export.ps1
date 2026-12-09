@@ -248,6 +248,51 @@ function Get-GrokExportLines {
     return @($lines)
 }
 
+function Get-GeminiExportLines {
+    param($Usage)
+
+    if (-not $Usage) { return @() }
+
+    $lines = [System.Collections.Generic.List[string]]::new()
+    foreach ($spec in @(@('Pro', 'ProPct', 'ProResetsAt'), @('Flash', 'FlashPct', 'FlashResetsAt'))) {
+        $pct = Get-ExportNote $Usage $spec[1]
+        $lines.Add((Format-ExportUsedPct ('Gemini ' + $spec[0]) $pct))
+        $resetAt = Get-ExportNote $Usage $spec[2]
+        if ($null -ne $pct -and $resetAt) {
+            $reset = if (Get-Command Format-Reset -ErrorAction SilentlyContinue) { Format-Reset $resetAt } else { [string]$resetAt }
+            if ($reset) { $lines.Add("Gemini $($spec[0]) reset: $reset") }
+        }
+    }
+    $plan = Get-ExportNote $Usage 'PlanType'
+    if ($plan) { $lines.Add("Gemini plan: $plan") }
+    return @($lines)
+}
+
+function Get-AntigravityExportLines {
+    param($Usage)
+
+    if (-not $Usage) { return @() }
+
+    $lines = [System.Collections.Generic.List[string]]::new()
+    foreach ($row in @(Get-ExportNote $Usage 'Rows')) {
+        if ($null -eq $row) { continue }
+        $label = [string](Get-ExportNote $row 'Label')
+        $window = [string](Get-ExportNote $row 'Window')
+        $name = if ($window) { "Antigravity $label ($window)" } else { "Antigravity $label" }
+        $lines.Add((Format-ExportUsedPct $name (Get-ExportNote $row 'UsedPct')))
+        $resetAt = Get-ExportNote $row 'ResetsAt'
+        if ($resetAt) {
+            $reset = if (Get-Command Format-Reset -ErrorAction SilentlyContinue) { Format-Reset $resetAt } else { [string]$resetAt }
+            if ($reset) { $lines.Add("$name reset: $reset") }
+        }
+    }
+    $plan = Get-ExportNote $Usage 'PlanType'
+    if ($plan) { $lines.Add("Antigravity plan: $plan") }
+    $credits = Get-ExportNote $Usage 'PromptCredits'
+    if ($credits) { $lines.Add("Antigravity prompt credits: $credits") }
+    return @($lines)
+}
+
 function Get-UnifiedExportLines {
     param(
         [datetime]$GeneratedAt = (Get-Date),
@@ -259,6 +304,8 @@ function Get-UnifiedExportLines {
         $CursorSummary,
         $CursorLocal,
         $GrokUsage,
+        $GeminiUsage,
+        $AntigravityUsage,
         $Sections,
         [int]$ModelDetailLimit = 8
     )
@@ -287,6 +334,16 @@ function Get-UnifiedExportLines {
     }
     if (Test-ExportSectionIncluded $Sections 'grok') {
         foreach ($line in @(Get-GrokExportLines -Usage $GrokUsage)) {
+            $lines.Add($line)
+        }
+    }
+    if (Test-ExportSectionIncluded $Sections 'gemini') {
+        foreach ($line in @(Get-GeminiExportLines -Usage $GeminiUsage)) {
+            $lines.Add($line)
+        }
+    }
+    if (Test-ExportSectionIncluded $Sections 'antigravity') {
+        foreach ($line in @(Get-AntigravityExportLines -Usage $AntigravityUsage)) {
             $lines.Add($line)
         }
     }
@@ -387,6 +444,40 @@ function New-GrokProviderSnapshot {
     }
 }
 
+function New-GeminiProviderSnapshot {
+    param(
+        $Status,
+        $Message,
+        $Usage,
+        $FetchError
+    )
+
+    [ordered]@{
+        selected = $true
+        status   = $Status
+        message  = $Message
+        usage    = $Usage
+        error    = $FetchError
+    }
+}
+
+function New-AntigravityProviderSnapshot {
+    param(
+        $Status,
+        $Message,
+        $Usage,
+        $FetchError
+    )
+
+    [ordered]@{
+        selected = $true
+        status   = $Status
+        message  = $Message
+        usage    = $Usage
+        error    = $FetchError
+    }
+}
+
 function New-UnifiedSnapshotDocument {
     param(
         [string]$AppVersion,
@@ -413,6 +504,8 @@ function New-UnifiedSnapshotDocument {
                 claude = Get-ExportNote $Timeouts 'claude'
                 cursor = Get-ExportNote $Timeouts 'cursor'
                 grok   = Get-ExportNote $Timeouts 'grok'
+                gemini = Get-ExportNote $Timeouts 'gemini'
+                antigravity = Get-ExportNote $Timeouts 'antigravity'
             }
         }
         providers   = $Providers

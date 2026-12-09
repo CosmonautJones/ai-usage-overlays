@@ -217,6 +217,53 @@ function Render-QuakeGrok($tb) {
     if ($s.PrepaidBalance) { Add-QuakeStatLine $tb 'prepaid' [string]$s.PrepaidBalance }
 }
 
+function Render-QuakeGemini($tb) {
+    $tb.Inlines.Clear()
+    $s = $script:GeminiUsage
+    $suffix = if ($s -and $s.PlanShort) { [string]$s.PlanShort } else { '' }
+    Add-QuakeSectionTitle $tb 'GEMINI' $suffix
+    $gw = Get-QuakeGaugeWidth
+
+    if (-not $s) {
+        $msg = if ($script:GeminiErrMsg) { [string]$script:GeminiErrMsg } else { 'no data' }
+        $hex = if ($script:GeminiAuthState -eq 'auth') { $script:QuakeCol.Crit } else { $script:QuakeCol.Dim }
+        Add-QuakeRun $tb ('  ' + $msg) $hex
+        Add-QuakeBreak $tb
+        return
+    }
+
+    Add-QuakeGaugeLine $tb 'PRO' $s.ProPct $s.ProResetsAt 9 $gw
+    Add-QuakeGaugeLine $tb 'FLASH' $s.FlashPct $s.FlashResetsAt 9 $gw
+    if ($s.Email) { Add-QuakeStatLine $tb 'account' ([string]$s.Email) }
+}
+
+function Render-QuakeAntigravity($tb) {
+    $tb.Inlines.Clear()
+    $s = $script:AntigravityUsage
+    $suffix = if ($s -and $s.PlanType) { [string]$s.PlanType } else { '' }
+    Add-QuakeSectionTitle $tb 'ANTIGRAVITY' $suffix
+    $gw = Get-QuakeGaugeWidth
+
+    if (-not $s) {
+        $msg = if ($script:AntigravityErrMsg) { [string]$script:AntigravityErrMsg } else { 'no data' }
+        Add-QuakeRun $tb ('  ' + $msg) $script:QuakeCol.Dim
+        Add-QuakeBreak $tb
+        return
+    }
+
+    $first = $true
+    foreach ($row in @($s.Rows)) {
+        if ($null -eq $row) { continue }
+        $label = [string]$row.Label
+        if ($label -eq 'CLAUDE/GPT') { $label = 'CL/GPT' }
+        Add-QuakeGaugeLine $tb $label $row.UsedPct $row.ResetsAt 9 $gw
+        $first = $false
+    }
+    if ($first) { Add-QuakeGaugeLine $tb 'QUOTA' $null $null 9 $gw }
+    if ($s.PromptCredits) { Add-QuakeStatLine $tb 'credits' ([string]$s.PromptCredits) }
+    if ($script:AntigravityAuthState -eq 'idle') { Add-QuakeStatLine $tb 'note' 'app closed - last reading' 9 $script:QuakeCol.Dim }
+}
+
 function Render-QuakeCursor($tb) {
     $tb.Inlines.Clear()
     $sum = $script:SummaryData
@@ -304,6 +351,8 @@ function Update-QuakeView {
         Render-QuakeCodex  ($script:window.FindName('qCodex'))
         Render-QuakeCursor ($script:window.FindName('qCursor'))
         Render-QuakeGrok   ($script:window.FindName('qGrok'))
+        Render-QuakeGemini ($script:window.FindName('qGemini'))
+        Render-QuakeAntigravity ($script:window.FindName('qAntigravity'))
         Render-QuakeFooter ($script:window.FindName('qFooter'))
     } catch {
         Write-Log ("Update-QuakeView failed: {0}`n{1}" -f $_.Exception.Message, $_.ScriptStackTrace)

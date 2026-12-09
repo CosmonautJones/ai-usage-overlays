@@ -9,15 +9,17 @@ BeforeAll {
         codex  = @('chatgpt.com', 'openai.com')
         cursor = @('cursor.com')
         grok   = @('x.ai', 'grok.com')
+        gemini = @('google.com', 'github.com')
+        antigravity = @('antigravity.google')
     }
 }
 
 Describe 'Get-ProviderLinkCatalog' {
     It 'ships usage and install/docs HTTPS URLs on each vendor domain' {
         $catalog = Get-ProviderLinkCatalog
-        @($catalog.Keys) | Should -Be @('claude', 'codex', 'cursor', 'grok')
+        @($catalog.Keys) | Should -Be @('claude', 'codex', 'cursor', 'grok', 'gemini', 'antigravity')
 
-        foreach ($id in @('claude', 'codex', 'cursor', 'grok')) {
+        foreach ($id in @('claude', 'codex', 'cursor', 'grok', 'gemini', 'antigravity')) {
             $entry = $catalog[$id]
             $entry.Id | Should -Be $id
             $entry.Label | Should -Not -BeNullOrEmpty
@@ -44,7 +46,7 @@ Describe 'Get-ProviderLinkCatalog' {
 
     It 'resolves the same catalog URLs through Get-ProviderLinkUrl' {
         $catalog = Get-ProviderLinkCatalog
-        foreach ($id in @('claude', 'codex', 'cursor', 'grok')) {
+        foreach ($id in @('claude', 'codex', 'cursor', 'grok', 'gemini', 'antigravity')) {
             (Get-ProviderLinkUrl -Provider $id -Kind Usage) | Should -Be $catalog[$id].Usage.Url
             (Get-ProviderLinkUrl -Provider $id -Kind Docs) | Should -Be $catalog[$id].Docs.Url
         }
@@ -52,11 +54,11 @@ Describe 'Get-ProviderLinkCatalog' {
 }
 
 Describe 'Get-ProviderLinkMenuShape' {
-    It 'uses one Usage-plus-Docs shape for all four platforms' {
+    It 'uses one Usage-plus-Docs shape for all six platforms' {
         $items = @(Get-ProviderLinkMenuShape)
-        $items.Count | Should -Be 8
+        $items.Count | Should -Be 12
         $byProvider = $items | Group-Object ProviderId
-        @($byProvider | ForEach-Object { $_.Name }) | Should -Be @('claude', 'codex', 'cursor', 'grok')
+        @($byProvider | ForEach-Object { $_.Name }) | Should -Be @('claude', 'codex', 'cursor', 'grok', 'gemini', 'antigravity')
         foreach ($group in $byProvider) {
             @($group.Group.Kind) | Should -Be @('Usage', 'Docs')
             $group.Group | ForEach-Object {
