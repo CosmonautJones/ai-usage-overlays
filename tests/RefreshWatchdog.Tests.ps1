@@ -32,6 +32,8 @@ Describe 'Refresh job watchdog' {
         $script:ClaudeStatsScript = {}
         $script:CodexStatsScript = {}
         $script:GrokUsageScript = {}
+        $script:GeminiUsageScript = {}
+        $script:AntigravityUsageScript = {}
         $script:AppDir = 'C:\overlay'
         $script:CredPath = 'C:\overlay\credentials.json'
         $script:ErrLog = 'C:\overlay\errors.log'

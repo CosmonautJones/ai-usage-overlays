@@ -58,7 +58,8 @@ Describe 'Get-ProviderLinkMenuShape' {
         $items = @(Get-ProviderLinkMenuShape)
         $items.Count | Should -Be 12
         $byProvider = $items | Group-Object ProviderId
-        @($byProvider | ForEach-Object { $_.Name }) | Should -Be @('claude', 'codex', 'cursor', 'grok', 'gemini', 'antigravity')
+        # Group-Object sorts its groups on Windows PowerShell, so read catalog order from the items.
+        @($items | ForEach-Object { $_.ProviderId } | Select-Object -Unique) | Should -Be @('claude', 'codex', 'cursor', 'grok', 'gemini', 'antigravity')
         foreach ($group in $byProvider) {
             @($group.Group.Kind) | Should -Be @('Usage', 'Docs')
             $group.Group | ForEach-Object {
