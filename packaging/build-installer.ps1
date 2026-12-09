@@ -1,7 +1,7 @@
 # Builds the Inno Setup installer artifact.
 [CmdletBinding()]
 param(
-    [string]$Version = '0.5.3',
+    [string]$Version = '0.5.4',
     [string]$Revision = '',
     [string]$OutputDir = (Join-Path $PSScriptRoot '..\dist')
 )
