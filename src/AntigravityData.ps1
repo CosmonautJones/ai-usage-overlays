@@ -3,8 +3,10 @@
 # Antigravity has no public quota API, and signing in with its own OAuth client
 # from a third-party app risks the account, so this reads what the running app
 # already knows: its local language server answers Connect-protocol JSON on a
-# loopback port, guarded by a per-launch CSRF token found on its command line
-# (or, for agy --hub 2.34+, in ~/.gemini/antigravity/daemon/hub_<port>.json).
+# loopback port, guarded by a per-launch CSRF token. Older builds put the token
+# on the language server's command line; 2.3x builds run a standalone hub
+# (language_server.exe --subclient_type hub) and publish {pid, csrfToken,
+# httpsPort, httpPort} only in ~/.gemini/antigravity/daemon/hub_<httpPort>.json.
 #
 # Same auth contract as the other adapters. 'idle' means Antigravity is not
 # running: nothing is wrong, there is simply nobody to ask. The poll handler
@@ -16,6 +18,7 @@ $script:AntigravityErrMsg    = ''
 $script:AntigravityUsage     = $null
 
 $script:AntigravityProcessNames = @(
+    'language_server.exe',
     'language_server_windows_x64.exe',
     'language_server_windows_arm.exe',
     'agy.exe'
@@ -75,6 +78,32 @@ function Get-AntigravityCommandLineFlag {
     return $null
 }
 
+# Hub file for this pid. The file name carries the http port, which newer builds
+# no longer pass on the command line, so match on the pid inside instead. The
+# pid check also skips stale files left by earlier hubs.
+function Find-AntigravityHubInfo {
+    param([int]$ProcessId, [string]$HomeDir = $env:USERPROFILE)
+
+    if (-not $HomeDir) { return $null }
+    $dir = Join-Path $HomeDir '.gemini\antigravity\daemon'
+    if (-not (Test-Path -LiteralPath $dir -PathType Container)) { return $null }
+    $files = @(Get-ChildItem -LiteralPath $dir -Filter 'hub_*.json' -File -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending)
+    foreach ($f in $files) {
+        try {
+            $data = Get-Content -LiteralPath $f.FullName -Raw | ConvertFrom-Json
+        } catch { continue }
+        if ($null -eq $data.pid -or [int]$data.pid -ne $ProcessId) { continue }
+        $t = [string]$data.csrfToken
+        if ($t -notmatch '^[A-Za-z0-9-]+$') { continue }
+        $https = 0; $http = 0
+        try { if ($data.httpsPort) { $https = [int]$data.httpsPort } } catch { }
+        try { if ($data.httpPort) { $http = [int]$data.httpPort } } catch { }
+        return [pscustomobject]@{ CsrfToken = $t; HttpsPort = $https; HttpPort = $http }
+    }
+    return $null
+}
+
 function Resolve-AntigravityCsrfToken {
     param([int]$ProcessId, [string]$CommandLine, [string]$HomeDir = $env:USERPROFILE)
 
@@ -82,7 +111,11 @@ function Resolve-AntigravityCsrfToken {
     if ($token -and $token -match '^[A-Za-z0-9-]+$') { return $token }
 
     $hubPort = Get-AntigravityCommandLineFlag $CommandLine 'hub-port'
-    if (-not $hubPort -or -not $HomeDir) { return $null }
+    if (-not $hubPort -or -not $HomeDir) {
+        $info = Find-AntigravityHubInfo -ProcessId $ProcessId -HomeDir $HomeDir
+        if ($info) { return $info.CsrfToken }
+        return $null
+    }
     $file = Join-Path $HomeDir (".gemini\antigravity\daemon\hub_{0}.json" -f $hubPort)
     if (-not (Test-Path -LiteralPath $file)) { return $null }
     try {
@@ -106,12 +139,15 @@ function ConvertTo-AntigravityCandidate {
     if (-not $p) { $p = Get-AntigravityCommandLineFlag $CommandLine 'hub-port' }
     if ($p) { try { $extPort = [int]$p } catch { } }
     $extCsrf = Get-AntigravityCommandLineFlag $CommandLine 'extension_server_csrf_token'
+    $hub = Find-AntigravityHubInfo -ProcessId $ProcessId -HomeDir $HomeDir
     [pscustomobject]@{
         ProcessId     = $ProcessId
         CsrfToken     = $csrf
         ExtensionPort = $extPort
         ExtensionCsrf = $(if ($extCsrf) { $extCsrf } else { $csrf })
-        IsHub         = ($CommandLine -match '(?i)(^|\s)--hub(\s|=|$)')
+        IsHub         = ($CommandLine -match '(?i)(^|\s)--hub(\s|=|$)' -or $CommandLine -match '(?i)--subclient_type[=\s]+hub')
+        HubHttpsPort  = $(if ($hub) { $hub.HttpsPort } else { 0 })
+        HubHttpPort   = $(if ($hub) { $hub.HttpPort } else { 0 })
     }
 }
 
@@ -235,6 +271,14 @@ function ConvertTo-AntigravityIsoTime {
     param($Value)
 
     if ($null -eq $Value -or [string]$Value -eq '') { return $null }
+    if ($Value -is [datetime]) {
+        # pwsh 7's ConvertFrom-Json turns ISO strings into DateTime; a [string]
+        # cast would drop the UTC marker and shift the reset by the local offset.
+        $dt = $Value
+        if ($dt.Kind -eq [DateTimeKind]::Unspecified) { $dt = [DateTime]::SpecifyKind($dt, [DateTimeKind]::Utc) }
+        return ([DateTimeOffset]$dt.ToUniversalTime()).ToString('o')
+    }
+    if ($Value -is [DateTimeOffset]) { return $Value.ToUniversalTime().ToString('o') }
     $s = [string]$Value
     if ($s -match '^\d+(\.\d+)?$') {
         try { return ([DateTimeOffset]::FromUnixTimeSeconds([long][double]$s)).ToString('o') } catch { return $null }
@@ -455,8 +499,13 @@ function Get-AntigravityLiveUsage {
         $ports = [System.Collections.Generic.List[int]]::new()
         foreach ($p in @(Get-AntigravityListeningPorts $c.ProcessId)) { [void]$ports.Add($p) }
         $attempts = [System.Collections.Generic.List[object]]::new()
+        # Ports the hub published for itself come first: one known-good request
+        # instead of probing every socket the process holds.
+        if ($c.HubHttpsPort -gt 0) { [void]$attempts.Add(@{ Port = $c.HubHttpsPort; Tls = $true;  Csrf = $c.CsrfToken }) }
+        if ($c.HubHttpPort -gt 0)  { [void]$attempts.Add(@{ Port = $c.HubHttpPort;  Tls = $false; Csrf = $c.CsrfToken }) }
         $tlsOrder = if ($c.IsHub) { @($false, $true) } else { @($true, $false) }
         foreach ($p in $ports) {
+            if ($p -eq $c.HubHttpsPort -or $p -eq $c.HubHttpPort) { continue }
             foreach ($tls in $tlsOrder) { [void]$attempts.Add(@{ Port = $p; Tls = $tls; Csrf = $c.CsrfToken }) }
         }
         # Extension-server HTTP endpoint is the last resort (app/IDE only).
