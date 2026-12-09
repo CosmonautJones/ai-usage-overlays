@@ -179,3 +179,38 @@ Describe 'Start-AllRefreshJobs provider Kind filter' {
         $script:pollJobs.Keys | Should -Be 'GrokUsage'
     }
 }
+
+Describe 'CLI resolution with a stale process PATH' {
+    BeforeAll {
+        . (Join-Path (Split-Path $PSScriptRoot -Parent) 'src\ProviderLogin.ps1')
+        $script:FakeBin = Join-Path ([IO.Path]::GetTempPath()) ('fake-bin-' + [guid]::NewGuid())
+        New-Item -ItemType Directory -Path $script:FakeBin -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $script:FakeBin 'zzfakecli.cmd') -Value '@echo off'
+    }
+    AfterAll {
+        Remove-Item -LiteralPath $script:FakeBin -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
+    It 'falls back to the registry PATH when Get-Command misses' {
+        Mock Get-RegistryPathEntries { @('C:\does-not-exist', $script:FakeBin) }
+        $r = Resolve-ProviderLoginCli 'zzfakecli'
+        $r | Should -Not -BeNullOrEmpty
+        $r.Path | Should -Be (Join-Path $script:FakeBin 'zzfakecli.cmd')
+    }
+
+    It 'still reports a CLI that is nowhere as not installed' {
+        Mock Get-RegistryPathEntries { @($script:FakeBin) }
+        Resolve-ProviderLoginCli 'zz-missing-cli' | Should -BeNullOrEmpty
+    }
+
+    It 'expands %VARS% that only exist outside the process environment' {
+        $name = 'AIUOV_TEST_' + [guid]::NewGuid().ToString('N').Substring(0, 8)
+        [Environment]::SetEnvironmentVariable($name, 'C:\expanded\dir', 'Process')
+        try {
+            Expand-RegistryPathEntry ('%' + $name + '%\bin') | Should -Be 'C:\expanded\dir\bin'
+            Expand-RegistryPathEntry '%AIUOV_NEVER_DEFINED%\x' | Should -Be '%AIUOV_NEVER_DEFINED%\x'
+        } finally {
+            [Environment]::SetEnvironmentVariable($name, $null, 'Process')
+        }
+    }
+}
