@@ -68,6 +68,41 @@ Describe 'Antigravity process discovery' {
     }
 }
 
+Describe 'Antigravity 2.3x standalone hub' {
+    It 'finds token and ports by pid when the command line carries neither' {
+        $agHome = Join-Path ([IO.Path]::GetTempPath()) ('ag-hub-' + [guid]::NewGuid())
+        $daemon = Join-Path $agHome '.gemini\antigravity\daemon'
+        New-Item -ItemType Directory -Path $daemon -Force | Out-Null
+        try {
+            '{"pid":51968,"httpsPort":36867,"httpPort":36868,"lsVersion":"2.39.0","csrfToken":"11111111-2222-3333-4444-555555555555"}' |
+                Set-Content -LiteralPath (Join-Path $daemon 'hub_36868.json')
+            '{"pid":71348,"httpsPort":45356,"httpPort":45357,"csrfToken":"stale-token"}' |
+                Set-Content -LiteralPath (Join-Path $daemon 'hub_45357.json')
+            $cl = 'C:\Users\t\AppData\Local\Programs\antigravity\resources\bin\language_server.exe --standalone --override_ide_name antigravity --subclient_type hub --https_server_port 0 --app_data_dir antigravity --enable_sidecars'
+            $c = ConvertTo-AntigravityCandidate -ProcessId 51968 -CommandLine $cl -HomeDir $agHome
+            $c.CsrfToken | Should -Be '11111111-2222-3333-4444-555555555555'
+            $c.HubHttpsPort | Should -Be 36867
+            $c.HubHttpPort | Should -Be 36868
+            $c.IsHub | Should -BeTrue
+            ConvertTo-AntigravityCandidate -ProcessId 99 -CommandLine $cl -HomeDir $agHome | Should -BeNullOrEmpty
+        } finally { Remove-Item -LiteralPath $agHome -Recurse -Force }
+    }
+
+    It 'looks for language_server.exe as well as the per-arch names' {
+        $script:AntigravityProcessNames | Should -Contain 'language_server.exe'
+    }
+
+    It 'parses the live 2.39 quota summary shape' {
+        $json = '{"response":{"groups":[{"displayName":"Gemini Models","buckets":[{"bucketId":"gemini-weekly","displayName":"Weekly Limit Remaining","window":"weekly","remainingFraction":0.9346836,"resetTime":"2026-12-15T16:51:59Z"},{"bucketId":"gemini-5h","displayName":"Five Hour Limit Remaining","window":"5h","remainingFraction":0.79351145,"resetTime":"2026-12-09T04:00:04Z"}]},{"displayName":"Claude and GPT models","buckets":[{"bucketId":"3p-weekly","displayName":"Weekly Limit Remaining","window":"weekly","remainingFraction":1},{"bucketId":"3p-5h","displayName":"Five Hour Limit Remaining","window":"5h","remainingFraction":1}]}]}}'
+        $p = ConvertFrom-AntigravityResponses -UserStatus $null -Summary ($json | ConvertFrom-Json)
+        $p.PrimaryLabel | Should -Be 'GEMINI'
+        [math]::Round($p.PrimaryPct) | Should -Be 21
+        $p.PrimaryWindow | Should -Be '5-hour'
+        $p.SecondaryLabel | Should -Be 'CLAUDE/GPT'
+        $p.SecondaryPct | Should -Be 0
+    }
+}
+
 Describe 'ConvertFrom-AntigravityResponses' {
     It 'prefers summary groups, Gemini first, tightest pool per group' {
         $p = ConvertFrom-AntigravityResponses -UserStatus ($script:StatusJson | ConvertFrom-Json) -Summary ($script:SummaryJson | ConvertFrom-Json)
