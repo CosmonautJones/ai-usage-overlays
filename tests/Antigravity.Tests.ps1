@@ -88,6 +88,12 @@ Describe 'Antigravity 2.3x standalone hub' {
         } finally { Remove-Item -LiteralPath $agHome -Recurse -Force }
     }
 
+    It 'keeps reset times in UTC when JSON parsing already produced a DateTime' {
+        $utc = [DateTime]::SpecifyKind([DateTime]'2026-12-09T04:00:04', [DateTimeKind]::Utc)
+        ConvertTo-AntigravityIsoTime $utc | Should -Be '2026-12-09T04:00:04.0000000+00:00'
+        ConvertTo-AntigravityIsoTime '2026-12-09T04:00:04Z' | Should -Be '2026-12-09T04:00:04.0000000+00:00'
+    }
+
     It 'looks for language_server.exe as well as the per-arch names' {
         $script:AntigravityProcessNames | Should -Contain 'language_server.exe'
     }

@@ -57,6 +57,11 @@ Describe 'ConvertFrom-GeminiQuotaResponse' {
         $script:Parsed.Email | Should -Be 'me@example.com'
     }
 
+    It 'keeps reset times in UTC when JSON parsing already produced a DateTime' {
+        $utc = [DateTime]::SpecifyKind([DateTime]'2026-12-10T05:00:00', [DateTimeKind]::Utc)
+        ConvertTo-GeminiIsoTime $utc | Should -Be '2026-12-10T05:00:00.0000000+00:00'
+    }
+
     It 'returns empty bars, not zeros, when buckets are missing' {
         $p = ConvertFrom-GeminiQuotaResponse -Quota ([pscustomobject]@{})
         $p.ProPct | Should -BeNullOrEmpty

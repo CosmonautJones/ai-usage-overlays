@@ -11,7 +11,7 @@ $script:WarnPct        = 80
 $script:CritPct        = 95
 $script:WorkdayStartHour = 8
 $script:WorkdayEndHour   = 18
-$script:AppVersion     = '0.5.0'
+$script:AppVersion     = '0.5.1'
 $script:RepoOwner      = 'CosmonautJones'
 $script:RepoName       = 'ai-usage-overlays'
 # master: the latest master commit is the latest installable release.

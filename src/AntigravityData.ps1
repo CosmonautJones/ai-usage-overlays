@@ -271,6 +271,14 @@ function ConvertTo-AntigravityIsoTime {
     param($Value)
 
     if ($null -eq $Value -or [string]$Value -eq '') { return $null }
+    if ($Value -is [datetime]) {
+        # pwsh 7's ConvertFrom-Json turns ISO strings into DateTime; a [string]
+        # cast would drop the UTC marker and shift the reset by the local offset.
+        $dt = $Value
+        if ($dt.Kind -eq [DateTimeKind]::Unspecified) { $dt = [DateTime]::SpecifyKind($dt, [DateTimeKind]::Utc) }
+        return ([DateTimeOffset]$dt.ToUniversalTime()).ToString('o')
+    }
+    if ($Value -is [DateTimeOffset]) { return $Value.ToUniversalTime().ToString('o') }
     $s = [string]$Value
     if ($s -match '^\d+(\.\d+)?$') {
         try { return ([DateTimeOffset]::FromUnixTimeSeconds([long][double]$s)).ToString('o') } catch { return $null }
