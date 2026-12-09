@@ -599,6 +599,7 @@ $script:GeminiUsageScript = {
     $script:ErrLog = $ErrLog
 
     . (Join-Path $AppDir 'src\Config.ps1')
+    . (Join-Path $AppDir 'src\ProviderLogin.ps1')
     . (Join-Path $AppDir 'src\GeminiData.ps1')
 
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12

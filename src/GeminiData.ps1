@@ -119,17 +119,20 @@ function Test-GeminiTokenExpired {
 function Get-GeminiCliPackageRoots {
     $roots = [System.Collections.Generic.List[string]]::new()
     $cmd = Get-Command -Name gemini -ErrorAction SilentlyContinue | Select-Object -First 1
+    $src = $null
     if ($cmd) {
-        $src = $null
         if ($cmd.PSObject.Properties['Source'] -and $cmd.Source) { $src = [string]$cmd.Source }
         elseif ($cmd.PSObject.Properties['Path'] -and $cmd.Path) { $src = [string]$cmd.Path }
-        if ($src) {
-            try {
-                $dir = Split-Path -Parent $src
-                [void]$roots.Add((Join-Path $dir 'node_modules\@google\gemini-cli'))
-                [void]$roots.Add((Join-Path (Split-Path -Parent $dir) 'lib\node_modules\@google\gemini-cli'))
-            } catch { }
-        }
+    } elseif (Get-Command Find-CliOnRegistryPath -ErrorAction SilentlyContinue) {
+        # Stale process PATH (see ProviderLogin.ps1): ask the registry instead.
+        $src = Find-CliOnRegistryPath -Name 'gemini'
+    }
+    if ($src) {
+        try {
+            $dir = Split-Path -Parent $src
+            [void]$roots.Add((Join-Path $dir 'node_modules\@google\gemini-cli'))
+            [void]$roots.Add((Join-Path (Split-Path -Parent $dir) 'lib\node_modules\@google\gemini-cli'))
+        } catch { }
     }
     foreach ($base in @($env:APPDATA, $env:LOCALAPPDATA)) {
         if ($base) {
