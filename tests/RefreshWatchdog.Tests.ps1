@@ -61,7 +61,7 @@ Describe 'Refresh job watchdog' {
 
         Assert-MockCalled Stop-Job -Times 1 -Exactly
         Assert-MockCalled Remove-Job -Times 1 -Exactly
-        Assert-MockCalled Start-OverlayBackgroundJob -Times 4 -Exactly
+        Assert-MockCalled Start-OverlayBackgroundJob -Times 6 -Exactly
         Assert-MockCalled Write-Log -Times 1 -Exactly -ParameterFilter {
             $Message -match 'hung > 60 seconds; reaping and restarting\.'
         }
@@ -78,7 +78,7 @@ Describe 'Refresh job watchdog' {
 
         Assert-MockCalled Stop-Job -Times 0 -Exactly
         Assert-MockCalled Remove-Job -Times 0 -Exactly
-        Assert-MockCalled Start-OverlayBackgroundJob -Times 3 -Exactly
+        Assert-MockCalled Start-OverlayBackgroundJob -Times 5 -Exactly
         $script:pollJobs['ClaudeUsage'].Id | Should -Be 0
     }
 }
