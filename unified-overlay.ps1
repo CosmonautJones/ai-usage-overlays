@@ -420,7 +420,7 @@ if ($Install) {
     Install-Autostart
     Stop-ExistingInstance
     $launch = Start-OverlayDetached
-    Write-Host "Installed. Unified overlay is running ($launch).
+    Write-Host "Installed. Unified overlay is running ($launch)."
     return
 }
 
