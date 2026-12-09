@@ -74,3 +74,22 @@ Describe 'Unified overlay CLI snapshot mode' {
         $snapshotIndex | Should -BeLessThan $wpfIndex
     }
 }
+
+Describe 'Install relaunch' {
+    BeforeAll {
+        $script:EntrySource = Get-Content (Join-Path (Split-Path $PSScriptRoot -Parent) 'unified-overlay.ps1') -Raw -Encoding UTF8
+    }
+
+    It 'starts the overlay detached from setup via Start-Unified.vbs and WMI' {
+        $script:EntrySource | Should -Match 'function Start-OverlayDetached'
+        $script:EntrySource | Should -Match "Invoke-CimMethod -ClassName Win32_Process -MethodName Create"
+        $script:EntrySource | Should -Match "Start-Unified\.vbs"
+        $installBlock = $script:EntrySource.Substring($script:EntrySource.IndexOf('if ($Install) {'))
+        $installBlock.Substring(0, 200) | Should -Match 'Start-OverlayDetached'
+    }
+
+    It 'falls back to the old child launch when WMI cannot start it' {
+        $fn = $script:EntrySource.Substring($script:EntrySource.IndexOf('function Start-OverlayDetached'))
+        $fn.Substring(0, 1200) | Should -Match 'Start-HiddenBackground'
+    }
+}
