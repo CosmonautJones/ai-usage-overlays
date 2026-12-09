@@ -1943,7 +1943,34 @@ function Update-ClaudeSection {
 function Test-ProviderCliMissing {
     param([Parameter(Mandatory = $true)][string]$CliName)
     if (-not (Get-Command Resolve-ProviderLoginCli -ErrorAction SilentlyContinue)) { return $false }
-    return $null -eq (Resolve-ProviderLoginCli $CliName)
+    $missing = $null -eq (Resolve-ProviderLoginCli $CliName)
+    if ($missing) { Write-ProviderCliMissingDiagnostic $CliName }
+    return $missing
+}
+
+# Once per CLI per process: why a CLI reads as not installed, so a false
+# "Install & Log in" can be explained from the log instead of guessed at.
+function Write-ProviderCliMissingDiagnostic {
+    param([string]$CliName)
+
+    if (-not $script:CliMissingLogged) { $script:CliMissingLogged = @{} }
+    if ($script:CliMissingLogged.ContainsKey($CliName)) { return }
+    $script:CliMissingLogged[$CliName] = $true
+    if (-not (Get-Command Write-Log -ErrorAction SilentlyContinue)) { return }
+    try {
+        $gc = 'none'
+        try {
+            $c = Get-Command -Name $CliName -ErrorAction Stop | Select-Object -First 1
+            if ($c) { $gc = "$($c.CommandType) $($c.Source)" }
+        } catch { $gc = 'error: ' + $_.Exception.Message }
+        $reg = 'n/a'
+        if (Get-Command Find-CliOnRegistryPath -ErrorAction SilentlyContinue) {
+            try { $reg = [string](Find-CliOnRegistryPath -Name $CliName); if (-not $reg) { $reg = 'none' } } catch { $reg = 'error: ' + $_.Exception.Message }
+        }
+        $pathCount = @(($env:Path -split ';') | Where-Object { $_ }).Count
+        Write-Log ("CLI '{0}' reads as not installed: Get-Command={1}; registry PATH={2}; process PATH entries={3}; cwd={4}; parent={5}" -f `
+            $CliName, $gc, $reg, $pathCount, [Environment]::CurrentDirectory, (Get-CimInstance Win32_Process -Filter "ProcessId=$PID" -ErrorAction SilentlyContinue).ParentProcessId)
+    } catch { }
 }
 
 function Get-ProviderCalmEmptyMessage {
