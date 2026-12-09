@@ -75,28 +75,6 @@ function Start-HiddenBackground {
     }
 }
 
-# Setup (Inno [Run] -> installer-hooks -> -Install) is the parent chain on every
-# in-app update. An overlay started inside that chain lost track of npm CLIs
-# (codex/gemini read as "not installed") even with an identical environment,
-# while the same build started from login or a shell was fine. Start it the way
-# login does instead: Start-Unified.vbs via WMI, which detaches it from setup's
-# process tree and job and gives it a fresh user environment.
-function Start-OverlayDetached {
-    $vbs = Join-Path $PSScriptRoot 'Start-Unified.vbs'
-    $wscript = Join-Path $env:WINDIR 'System32\wscript.exe'
-    if ((Test-Path -LiteralPath $vbs) -and (Test-Path -LiteralPath $wscript)) {
-        try {
-            $result = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -ErrorAction Stop -Arguments @{
-                CommandLine      = ('"{0}" "{1}"' -f $wscript, $vbs)
-                CurrentDirectory = $PSScriptRoot
-            }
-            if ($result -and [int]$result.ReturnValue -eq 0) { return 'detached' }
-        } catch { }
-    }
-    Start-HiddenBackground
-    return 'child'
-}
-
 function Stop-ExistingInstance {
     $scriptPath = [System.IO.Path]::GetFullPath($PSCommandPath)
 
@@ -419,8 +397,11 @@ if ($Uninstall) { Uninstall-Autostart; Write-Host 'Removed login auto-start.'; r
 if ($Install) {
     Install-Autostart
     Stop-ExistingInstance
-    $launch = Start-OverlayDetached
-    Write-Host "Installed. Unified overlay is running ($launch)."
+    # Plain child launch, as before v0.5.3. A WMI-detached start (0.5.3) could come
+    # up without a usable desktop: WPF then threw "The root Visual of a VisualTarget
+    # cannot have a parent" on Show() and the panel never loaded.
+    Start-HiddenBackground
+    Write-Host 'Installed. Unified overlay is running.'
     return
 }
 
